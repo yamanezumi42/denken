@@ -615,7 +615,7 @@ function s5wrong(ok, cands){
 function s5o(k, v){ return "{R}_" + k + "=" + qf(v, "O"); }
 function s5t(k, v){ return "$R_" + k + " = " + qv(v, "O") + "$"; }
 // 3-6 合成抵抗から全体の電流：回路を合成抵抗 R 1つにまとめ、回路の全体でオームの法則 I = V/R（電源から出る電流）。
-// 逆に、全体の電流から電源の電圧 V = RI・合成抵抗 R = V/I も。各抵抗の電流・電圧（分圧と分流＝単元4）は出さない。図は全問に付ける（s6ser・s6par・s6par3・s6sp）。
+// 逆に、全体の電流から電源の電圧 V = IR・合成抵抗 R = V/I も。各抵抗の電流・電圧（分圧と分流＝単元4）は出さない。図は全問に付ける（s6ser・s6par・s6par3・s6sp）。
 // 形：s6law（全体の電流の式）／s6ser・s6par・s6par3・s6sp（それぞれの回路の全体の電流）／s6v（全体の電流から電源の電圧）／
 //     s6r（電源の電圧と全体の電流から合成抵抗）／s6r2（直列で、合成抵抗から残りの抵抗）。
 // 答えはきりのよい値：合成抵抗が整数になる抵抗の組（S6P2・S6P3・S6SP）と、きりのよい電流（IS6）から電圧を作る。
@@ -719,7 +719,7 @@ var GEN = {
       c = num(r, null, "V", ok, w);
       return {form: "ohm", text: "図の回路で、電源の電圧は $V = " + qv(V, "V") + "$、$R_1 = " + qv(R, "O") + "$、電流は $I = " + qv(I, "A") + "$ である。" + BASE3 + "点 c の電位は何 V か。",
               fig: PSER({src: "{V}=" + qf(V, "V"), r1: "{R}_1=" + qf(R, "O"), i: "{I}=" + qf(I, "A"), pc: {}}), ch: c.ch, ans: c.ans,
-              ex: ["$R_1$ の電圧降下は $R_1 I = " + fmt(R) + " \\times " + fmt(I) + " = " + qv(D, "V") + "$", "点 c の電位は $" + fmt(V) + " - " + fmt(D) + " = " + qv(ok, "V") + "$"],
+              ex: ["$R_1$ の電圧降下は $I R_1 = " + fmt(I) + " \\times " + fmt(R) + " = " + qv(D, "V") + "$", "点 c の電位は $" + fmt(V) + " - " + fmt(D) + " = " + qv(ok, "V") + "$"],
               chk: {form: "ohm", p: {V: V, R1: R, I: I}}};
     }
     for (;;) {                        // 直並列：並列の部分の左の線の点 c の電位
@@ -1026,7 +1026,7 @@ var GEN = {
               ex: ["合成抵抗 $R$ を先に求める（" + N.how + "）", N.line, "回路の全体でオームの法則　$I = \\dfrac{V}{R} = \\dfrac{" + fmt(V) + "}{" + fmt(R) + "} = " + qv(I, "A") + "$"],
               chk: {form: f, p: {n: n, v: v, V: V}}};
     }
-    if (f === "s6v") {                // 抵抗と全体の電流から電源の電圧（V = RI）
+    if (f === "s6v") {                // 抵抗と全体の電流から電源の電圧（V = IR）
       n = pick(r, ["ser", "par", "sp"]);
       for (;;) {
         v = s6vals(r, n); N = s6net(n, v, true); R = N.R; I = pick(r, IS6); ok = R * I;
@@ -1040,7 +1040,7 @@ var GEN = {
       c = num(r, null, "V", ok, w);
       return {form: "s6v", text: "図のように、" + s6names(v) + " の抵抗を" + S6WHAT[n] + "。電源から出る電流は $I = " + qv(I, "A") + "$ である。電源の電圧 $V$ は何 V か。",
               fig: s6fig(N, {src: "{V}", i: "{I}=" + qf(I, "A")}), ch: c.ch, ans: c.ans,
-              ex: ["合成抵抗 $R$ を先に求める（" + N.how + "）", N.line, "回路の全体でオームの法則　$V = RI = " + fmt(R) + " \\times " + fmt(I) + " = " + qv(ok, "V") + "$"],
+              ex: ["合成抵抗 $R$ を先に求める（" + N.how + "）", N.line, "回路の全体でオームの法則　$V = IR = " + fmt(I) + " \\times " + fmt(R) + " = " + qv(ok, "V") + "$"],
               chk: {form: "s6v", p: {n: n, v: v, I: I}}};
     }
     if (f === "s6r") {                // 電源の電圧と全体の電流から合成抵抗（R = V/I）。直並列の図・R1 の値も書く

@@ -110,6 +110,16 @@ button.prs:not([disabled]):not(.snav),.tbu.go1.prs{box-shadow:inset 0 0 0 999px 
 .wrap{max-width:1000px;margin:0 auto;padding:20px 24px 60px}
 .hh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .hh h1{font-size:22px;margin:0}
+/* ホームの題＝押すと最新の版に更新（2026-11-27 本人）。更新中は題の右に回るアイコン（自作 SVG・文字なし） */
+#home .hh h1{cursor:pointer;display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:2px 6px;margin-left:-6px;transition:transform .12s ease-out,box-shadow .12s}
+#home .hh h1.prs{transform:scale(.96);box-shadow:inset 0 0 0 999px rgba(0,0,0,.06)}
+#home .hh h1 .upd{width:20px;height:20px;display:none;color:var(--accent)}
+html.updating #home .hh h1 .upd{display:block;animation:updSpin .9s linear infinite}
+@keyframes updSpin{to{transform:rotate(360deg)}}
+/* 長押しの吹き出し（2026-11-27 本人「長押ししたら説明が出るように」）：アイコンだけのボタンを約0.5秒押すと、そばに名前と意味。離すか1.5秒で消える */
+#tip{position:fixed;left:0;top:0;z-index:200;max-width:min(320px,calc(100vw - 16px));background:rgba(27,27,27,.92);color:#fff;font-size:15px;font-weight:600;line-height:1.35;
+  padding:7px 12px;border-radius:8px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;white-space:normal}
+#tip.on{opacity:1;transform:none}
 .hh .sp{flex:1}
 .lnk{height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13px;cursor:pointer;white-space:nowrap}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
@@ -226,7 +236,7 @@ button.prs:not([disabled]):not(.snav),.tbu.go1.prs{box-shadow:inset 0 0 0 999px 
   </div>
 </div>
 <div id="home" hidden><div class="wrap">
-  <div class="hh"><h1>電験三種 理論</h1><span class="sp"></span><button class="lnk" id="toImp">問題データ</button><button class="lnk" id="exportBtn">記録を書き出す</button><button class="lnk" id="importRec">記録を読み込む</button><input type="file" id="recFile" accept=".json,application/json" hidden></div>
+  <div class="hh"><h1 id="appTitle">電験三種 理論<svg class="upd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></h1><span class="sp"></span><button class="lnk" id="toImp">問題データ</button><button class="lnk" id="exportBtn">記録を書き出す</button><button class="lnk" id="importRec">記録を読み込む</button><input type="file" id="recFile" accept=".json,application/json" hidden></div>
   <div class="card">
     <div class="row"><span class="lab">難易度</span><span id="starChips" class="row"></span><span class="sp"></span><span class="lab">出す問題</span>
       <div class="seg" id="modeSeg"><button data-m="todo" class="on">まだ正解していない</button><button data-m="all">すべて</button></div></div>
@@ -302,7 +312,7 @@ button.prs:not([disabled]):not(.snav),.tbu.go1.prs{box-shadow:inset 0 0 0 999px 
   .tbi.ok{color:var(--ok)} .tbi.ng{color:var(--ng)}
   .tbs .nm .tbi{margin-left:8px}
   .tbs .nm .tbstar{margin-left:8px;color:#e8590c;font-size:13px;letter-spacing:-1px}
-  .tbver{font-size:11px;color:#aaa;margin-top:24px;text-align:right}
+  .tbver{font-size:13px;color:var(--sub);margin:-6px 0 12px;line-height:1.45}   /* 題のすぐ下（2026-11-27 本人） */
   #tbUnit{position:fixed;inset:0;background:var(--bg);z-index:15;overflow:auto;-webkit-overflow-scrolling:touch}
   #tbUnit[hidden]{display:none}
   #tbUnit .lnk{display:inline-flex;align-items:center}
@@ -483,6 +493,11 @@ button.prs:not([disabled]):not(.snav),.tbu.go1.prs{box-shadow:inset 0 0 0 999px 
   .slide svg.fig path.head.on,.slide svg.fig circle.dot.on{fill:#000}
   svg.fig .mkl .mkw{fill:none;stroke:#66d9e8;stroke-opacity:.6;stroke-linecap:round;stroke-linejoin:round}
   svg.fig .mkl .mkb{fill:#66d9e8;fill-opacity:.6}
+
+  /* 変化の前を薄く残す（MORPH_JS）：灰の点線・輪郭だけ（opacity は g.ghg に 0.22） */
+  .slide svg.fig g.ghl .gh{fill:none;stroke:#868e96;stroke-width:2;stroke-dasharray:6 5}
+  .slide svg.fig g.ghl text.gh{fill:#868e96;stroke:none;stroke-dasharray:none}
+  .slide svg.fig g.ghl circle.gh{fill:#868e96;stroke:none}
 
   #tbRev{position:fixed;inset:0;background:var(--bg);z-index:15;overflow:auto;-webkit-overflow-scrolling:touch}
   #tbRev[hidden]{display:none}
@@ -821,7 +836,7 @@ function Slide(sec, render){
     '<div class="band"><span class="bw"></span><span class="bk"></span></div><div class="rb"><button class="ib swp" aria-label="swap">' + DATA.icons.swap + '</button><button class="ib flw" aria-label="flow"></button><button class="ib mbl" aria-label="blink"></button></div></div>' +
     '<div class="route"></div><div class="full"></div><div class="spop"><input type="range" min="0.5" max="3" step="0.05"><span></span></div>' +
     '<div class="stage"><svg class="fig" viewBox="' + sec.viewbox + '" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' +
-    '<rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><g class="mkl"></g><g class="parts" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></g><g class="flow"></g></svg>' +
+    '<rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><g class="ghl"></g><g class="mkl"></g><g class="parts" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></g><g class="flow"></g></svg>' +
     '<div class="ov"></div></div><div class="dots">' + ST.map(function(_, i){ return '<button aria-label="' + (i + 1) + '"><i></i></button>'; }).join("") + '</div>';
   document.body.appendChild(el);
   var stage = el.querySelector(".stage"), ov = el.querySelector(".ov"), svg = el.querySelector("svg.fig");
@@ -994,12 +1009,96 @@ function Slide(sec, render){
       if (/zband/.test(cl)) return;
       if (tag === "path" && !/head/.test(cl)) {
         var d = e.getAttribute("d"); if (!d) return;
-        var m = document.createElementNS(NS, "path"); m.setAttribute("d", d); m.setAttribute("class", "mkw"); m._id = id; m.style.strokeWidth = (F * 0.62).toFixed(1); mkl.appendChild(m); return;
+        var m = document.createElementNS(NS, "path"); m.setAttribute("d", d); m.setAttribute("class", "mkw"); m._id = id; m.style.strokeWidth = (F * 0.62).toFixed(1);
+        if (e.getAttribute("transform")) m.setAttribute("transform", e.getAttribute("transform"));   // まとめる動きの途中は部品と一緒に動く
+        mkl.appendChild(m); return;
       }
       var b; try { b = e.getBBox(); } catch (x) { return; } if (!b.width && !b.height) return;
       var r = document.createElementNS(NS, "rect"); r.setAttribute("class", "mkb"); r._id = id;
       r.setAttribute("x", n(b.x - pad)); r.setAttribute("y", n(b.y - pad * 0.6)); r.setAttribute("width", n(b.width + 2 * pad)); r.setAttribute("height", n(b.height + 1.2 * pad));
-      r.setAttribute("rx", n(pad * 0.7)); mkl.appendChild(r);
+      r.setAttribute("rx", n(pad * 0.7)); if (e.getAttribute("transform")) r.setAttribute("transform", e.getAttribute("transform"));
+      mkl.appendChild(r);
+    });
+  }
+  // まとめる時のモーフィング・変化の前を薄く残す（make_tb.py の MORPH_JS）
+  var ghl = svg.querySelector("g.ghl"), MO = [], MI = [];
+  function snapFig(PP){
+    var em = dr.emph, ds = dr.dimSet, r = {};
+    dr.emph = null; dr.dimSet = null; dr.begin(); render(PP, dr); dr.end();
+    for (var id in dr.els) {
+      var e = dr.els[id]; if (e.style.display === "none") continue;
+      var o = e.style.opacity === "" ? 1 : +e.style.opacity; if (!(o >= 0.05)) continue;
+      var cl = e.getAttribute("class") || ""; if (/zband/.test(cl)) continue;
+      var b; try { b = e.getBBox(); } catch (x) { continue; }
+      r[id] = {o: o, b: [b.x, b.y, b.x + b.width, b.y + b.height], tag: e.tagName.toLowerCase(), node: e.cloneNode(true)};
+    }
+    dr.emph = em; dr.dimSet = ds;
+    return r;
+  }
+  function bU(list){ if (!list.length) return null; var u = list[0].b.slice(); list.forEach(function(q){ u[0] = Math.min(u[0], q.b[0]); u[1] = Math.min(u[1], q.b[1]); u[2] = Math.max(u[2], q.b[2]); u[3] = Math.max(u[3], q.b[3]); }); return u; }
+  function bHit(a, b){ return Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 1 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 1; }
+  function morphCache(m){
+    var mv = m.mv, key = JSON.stringify(m.base);
+    if (mv._mc && mv._mck === key) return mv._mc;
+    var P1 = Object.assign({}, m.base); Object.keys(mv.to).forEach(function(k){ P1[k] = mv.to[k]; });
+    var s0 = snapFig(m.base), s1 = snapFig(P1), V = [], A = [];
+    Object.keys(s0).forEach(function(id){ if (s0[id].o > 0.3 && !(s1[id] && s1[id].o >= 0.05)) V.push(Object.assign({id: id}, s0[id])); });
+    Object.keys(s1).forEach(function(id){ if (s1[id].o > 0.3 && !(s0[id] && s0[id].o >= 0.05)) A.push(Object.assign({id: id}, s1[id])); });
+    var isR = function(q){ return q.tag === "rect"; }, isT = function(q){ return q.tag === "text"; };
+    // 部品＝抵抗（rect）か、コンデンサ（同じ名前の頭で「:l1」の極板を持つ線のまとまり）。2〜4 個の部品が1つにまとまる時＝まとめる動き
+    //   （Δ-Y の入れ替えなど、出る部品が2つ以上の時は今まで通り）
+    function comps(list){
+      var m = {}; list.forEach(function(q){ if (isT(q)) return; var k = isR(q) ? q.id : q.id.split(":")[0]; (m[k] = m[k] || []).push(q); });
+      return Object.keys(m).map(function(k){ return m[k]; }).filter(function(g){ return g.some(isR) || g.some(function(q){ return /:l1$/.test(q.id); }); });
+    }
+    var VC = comps(V), AC = comps(A), AT = A.filter(isT), AN = A.filter(function(q){ return !isT(q); });
+    var merge = VC.length >= 2 && VC.length <= 4 && AC.length === 1;
+    var drop = !A.length && V.length > 0 && V.filter(function(q){ return !isT(q); }).length <= 6;
+    var c = {merge: merge, nV: V.length, nA: A.length, nVC: VC.length, nAC: AC.length, mv: [], ghost: [], vids: V.map(function(q){ return q.id + ":" + q.tag; }), aids: A.map(function(q){ return q.id + ":" + q.tag; })};
+    if (merge) {
+      var cen = function(u){ return [(u[0] + u[2]) / 2, (u[1] + u[3]) / 2]; }, tC = cen(bU(AC[0])), tT = bU(AT), tN = bU(AN), done = {};
+      VC.forEach(function(g){                    // 部品はまとまりごと、出る部品の真ん中へ
+        var c0 = cen(bU(g)), dx = tC[0] - c0[0], dy = tC[1] - c0[1];
+        if (Math.hypot(dx, dy) < 400) g.forEach(function(q){ c.mv.push({id: q.id, dx: dx, dy: dy}); done[q.id] = 1; });
+      });
+      V.forEach(function(q){
+        if (done[q.id]) return;
+        var cx = (q.b[0] + q.b[2]) / 2, cy = (q.b[1] + q.b[3]) / 2, to = null;
+        if (isT(q)) to = tT ? cen(tT) : null;
+        else if (tN) { var h = tN[2] - tN[0] >= tN[3] - tN[1];
+          to = h ? [Math.max(tN[0], Math.min(tN[2], cx)), (tN[1] + tN[3]) / 2] : [(tN[0] + tN[2]) / 2, Math.max(tN[1], Math.min(tN[3], cy))]; }
+        if (to && Math.hypot(to[0] - cx, to[1] - cy) < 400) c.mv.push({id: q.id, dx: to[0] - cx, dy: to[1] - cy});
+      });
+    }
+    if (merge || drop) {
+      var vis1 = Object.keys(s1).map(function(id){ return s1[id]; }), t1 = vis1.filter(isT), r1 = vis1.filter(function(q){ return isT(q) || isR(q); });
+      V.forEach(function(q){
+        if (isT(q) ? r1.some(function(z){ return bHit(q.b, z.b); }) : t1.some(function(z){ return bHit(q.b, z.b); })) return;
+        var nd = q.node; nd.removeAttribute("style"); nd.removeAttribute("transform");
+        nd.setAttribute("class", "gh");
+        c.ghost.push(nd);
+      });
+    }
+    mv._mc = c; mv._mck = key;
+    return c;
+  }
+  function morphPost(mvs){
+    MO.forEach(function(e){ if (e._t0) e.setAttribute("transform", e._t0); else e.removeAttribute("transform"); }); MO = [];
+    ghl.textContent = ""; MI = [];
+    mvs.forEach(function(m){
+      var c = m.mv._mc; if (!c) return;
+      var u = easeIO(m.f);
+      MI.push({merge: c.merge, nV: c.nV, nA: c.nA, nVC: c.nVC, nAC: c.nAC, moved: c.mv.length, ghost: c.ghost.length, f: m.f, vids: c.vids, aids: c.aids});
+      if (m.f < 1) c.mv.forEach(function(q){
+        var e = dr.els[q.id]; if (!e || e.style.display === "none") return;
+        if (e._t0 === undefined) e._t0 = e.getAttribute("transform");
+        MO.push(e); e.setAttribute("transform", "translate(" + n(q.dx * u) + " " + n(q.dy * u) + ")" + (e._t0 ? " " + e._t0 : ""));
+      });
+      if (c.ghost.length && u > 0) {
+        var g = document.createElementNS(NS, "g"); g.setAttribute("class", "ghg"); g.style.opacity = (0.22 * u).toFixed(3);
+        c.ghost.forEach(function(nd){ g.appendChild(nd.cloneNode(true)); });
+        ghl.appendChild(g);
+      }
     });
   }
   function show(){
@@ -1015,6 +1114,7 @@ function Slide(sec, render){
       p.cap.style.opacity = easeIO((t - o.s) / 0.2).toFixed(3);
     } else p.box.style.opacity = 0;
     // 印の状態（その時刻までに出た文の印）
+    var mvs = [];
     var emJ = -1, emph = null, emAt = 0, dim = null, route = routeAt[cur], ans = ansAt[cur], P = Object.assign({}, stepStart[cur]);
     p.sents.forEach(function(o, j){
       if (t < o.s || si < 0) return;
@@ -1025,6 +1125,7 @@ function Slide(sec, render){
       if (o.ans && t >= o.s + o.dA) ans = true;
       if (o.move && t > o.move.s) {
         var f = clamp01((t - o.move.s) / o.move.d), base = Object.assign({}, P);
+        mvs.push({mv: o.move, f: f, base: base});
         Object.keys(o.move.to).forEach(function(key){
           var w = o.move.win[key] || [0, 1];
           P[key] = base[key] + (o.move.to[key] - base[key]) * easeIO((f - w[0]) / (w[1] - w[0]));
@@ -1053,9 +1154,10 @@ function Slide(sec, render){
     if (key !== lastKey) {
       lastKey = key; lastP = P;
       dr.emph = ids; dr.dimSet = groupIds(dim); dr.key = "";
-      dr.begin(); render(P, dr);
+      mvs.forEach(morphCache); dr.begin(); render(P, dr);
       dr.end();
       // 強調：枠は描かない。強調した部品の背面を水色で塗る（案C）。帯は【帯】の文の間だけ
+      morphPost(mvs);
       mkPost(ids, zbOn);
     }
     flowG.style.opacity = ids.size ? 0.3 : 1;
@@ -1182,7 +1284,7 @@ function Slide(sec, render){
               eqShown: Array.from(plan[cur].eb.querySelectorAll(".ln")).filter(function(r){ return r.style.display !== "none"; })
                 .map(function(r){ return Array.from(r.querySelectorAll("span.f")).filter(function(f){ return +f.style.opacity > 0.5; }).length; }),
               dots: dotsPool.filter(function(c){ return c.style.display !== "none"; }).map(function(c){ return c.getAttribute("transform"); }),
-              flow: FLOW && lastP ? FLOW(lastP) : null, flowOp: +(flowG.style.opacity || 1), mark: {ids: Array.prototype.map.call(mkl.childNodes, function(m){ return m._id; }), frames: el.querySelectorAll('[class~=trace]').length, zbOn: (function(){ var q = plan[cur].sents.filter(function(o){ return o.capEl.style.display !== 'none'; })[0]; return !!(q && q.zb); })(), zbands: svg.querySelectorAll('path.zband').length, zbVisible: svg.querySelectorAll('path.zband:not(.zoff)').length}}; }};   // 電流の点の通り道（重なりの確かめ用）
+              flow: FLOW && lastP ? FLOW(lastP) : null, flowOp: +(flowG.style.opacity || 1), mark: {ids: Array.prototype.map.call(mkl.childNodes, function(m){ return m._id; }), frames: el.querySelectorAll('[class~=trace]').length, zbOn: (function(){ var q = plan[cur].sents.filter(function(o){ return o.capEl.style.display !== 'none'; })[0]; return !!(q && q.zb); })(), zbands: svg.querySelectorAll('path.zband').length, zbVisible: svg.querySelectorAll('path.zband:not(.zoff)').length}, morph: MI.slice(), ghosts: ghl.querySelectorAll('.gh').length}; }};   // 電流の点の通り道（重なりの確かめ用）
 }
 
 // 教科書の図（自作）。座標は試作の段5と同じ（上の線 y=360・下の線 yb・左 x=478・右 x=1045）。
@@ -1314,7 +1416,7 @@ function genQ(G, sec, r){
 }
 
 var H = {NS: NS, Drawer: Drawer, n: n, clamp01: clamp01, lerp: lerp, seriesPair: seriesPair, parallelPair: parallelPair, vdim: vdim, pv: pv, IOFF: IOFF, iSep: iSep, swapText: swapText, ZC: ZC, zband: zband, ztint: ztint, zpt: zpt, zones: zones, vOn: vOn, zoneTint: zoneTint, zSides: zSides, rngOf: rngOf, pick: pick, shuffled: shuffled, nice: nice, fmt: fmt, UNIT: UNIT, qv: qv, qf: qf, choices: choices, num: num, distinct: distinct, UNIT_CH: UNIT_CH, unitQ: unitQ, genQ: genQ};
-var TBD = {"ver":"2026-11-27 16:36 版　新：説明のペンは赤いレーザー・区切りの画面はふわっと重なる・右上に電流の動きと強調の点滅の切り替え（速さのボタンは外した）・選んだ直後に戻すアイコン・押した感","fields":["直流回路","静電気","磁気","過渡現象","交流","三相","電子理論","電気計測"],"units":[{"name":"オームの法則","f":0,"secs":["電流","電圧","抵抗","オームの法則","式の変形"],"file":"tb/u01.js","hash":"243206c1"},{"name":"直列回路と並列回路","f":0,"secs":["直列回路","直列の電圧","並列回路","並列の電圧","直並列"],"file":"tb/u02.js","hash":"4c2aedc2","pk":["h25q5"],"pm":1},{"name":"合成抵抗","f":0,"secs":["電位と電圧降下","直列の合成抵抗","並列の合成抵抗（2つ）","並列の合成抵抗（3つ以上）","直並列の合成抵抗","合成抵抗から全体の電流"],"file":"tb/u03.js","hash":"c12fe44c","pk":["h21q6","r6bq7"],"pm":1},{"name":"分圧と分流","f":0,"secs":["分圧（2つの抵抗）","分圧（3つ以上）","分流（2つの抵抗）","分流（3つ以上）","短絡","分かれた電流から全体の電流"],"file":"tb/u04.js","hash":"2a5f9c60","pk":["r4aq5","h28q6","r1q5","r7aq6","h25q8"],"pm":1},{"name":"キルヒホッフの法則","f":0,"secs":["キルヒホッフの第1法則","キルヒホッフの第2法則","閉回路の向きと符号","直列の電源をまとめる","ループ電流法で式を立てる","連立方程式を解く","電位の基準を決める"],"file":"tb/u05.js","hash":"6a418606","pk":["h18q5","r6aq6","h27q4","h22q6"],"pm":1},{"name":"抵抗率と温度","f":0,"secs":["抵抗率","単位を式から出す","長さと断面積","抵抗を長さで分ける","コンダクタンス","導電率","温度と抵抗","抵抗温度係数","温度が変わった後の抵抗"],"file":"tb/u06.js","hash":"2dbdf96f","pk":["r2q5","r5aq7","h24q5"],"pm":1},{"name":"ブリッジ回路","f":0,"secs":["ブリッジ回路の形","ブリッジの平衡","平衡条件","平衡なら真ん中を消す","平衡していないブリッジ"],"file":"tb/u07.js","hash":"dfc764c9"},{"name":"Δ-Y変換","f":0,"secs":["Δ結線とY結線","Δ から Y への変換","Y から Δ への変換","等しい抵抗の Δ-Y変換","ブリッジの中の Δ","Δ の中の Y"],"file":"tb/u08.js","hash":"05dd55b2","pk":["r4aq7","h23q6","h29q5"],"pm":1},{"name":"重ね合わせの理","f":0,"secs":["重ね合わせの理","向きが逆の成分","電流源と開放","電圧源と電流源が混ざる回路","書かずに足す"],"file":"tb/u09.js","hash":"2cc27a7c","pk":["r5aq6","r6bq6","h30q7"],"pm":1},{"name":"テブナンの定理","f":0,"secs":["テブナンの定理","a・b 間の電圧","a・b 間の合成抵抗","平衡しないブリッジ","電流源の回路"],"file":"tb/u10.js","hash":"2d8661d1","pk":["r2q7"],"pm":1},{"name":"ミルマンの定理","f":0,"secs":["ミルマンの定理","分母と分子の意味","3つの枝で計算する","電源の無い枝","枝の電流"],"file":"tb/u11.js","hash":"886995f4"},{"name":"電力と電力量","f":0,"secs":["電力","電力の3つの式","電力量","回路の電力量","グラフの面積"],"file":"tb/u12.js","hash":"922f87c3"},{"name":"電池の内部抵抗と最大電力","f":0,"secs":["内部抵抗","負荷の電力","最大電力の条件","電源側の合成抵抗"],"file":"tb/u13.js","hash":"485c4528"},{"name":"クーロンの法則","f":1,"secs":["点電荷とクーロン力","クーロンの法則","距離の2乗に反比例","符号の扱い","電荷が3つ"],"file":"tb/u14.js","hash":"dda788c4"},{"name":"電界と電位","f":1,"secs":["電界の強さ","電界の中の力","誘電率","電位","電位差と仕事","平行な極板の間の電界"],"file":"tb/u15.js","hash":"37f20808"},{"name":"電束と電気力線","f":1,"secs":["電束","電気力線","電束密度と電気力線の密度","電気力線の性質"],"file":"tb/u16.js","hash":"0c3fd7de"},{"name":"コンデンサ","f":1,"secs":["電荷と電圧","平行平板コンデンサ","コンデンサの直列","直列の電圧","コンデンサの並列","誘電体の入れ方"],"file":"tb/u17.js","hash":"6af2257f"},{"name":"静電エネルギーと電荷の移動","f":1,"secs":["静電エネルギー","静電エネルギーの式の変形","直列の電圧と電荷","電荷の合計は変わらない","つなぎ替え"],"file":"tb/u18.js","hash":"3fa6eb32"},{"name":"磁界と磁束","f":2,"secs":["磁界と磁極","磁気の力","透磁率","磁界の強さと磁力線","磁束と磁束密度"],"file":"tb/u19.js","hash":"edd172b8"},{"name":"電流がつくる磁界","f":2,"secs":["右ねじの法則","直線の導体","円形コイルの中心","環状ソレノイド"],"file":"tb/u20.js","hash":"fe722f59"},{"name":"電磁力","f":2,"secs":["電磁力の向き","フレミングの左手の法則","電磁力の大きさ","斜めの導体","平行な2本の導体"],"file":"tb/u21.js","hash":"0cbe73e7"},{"name":"電磁誘導","f":2,"secs":["電磁誘導","誘導電流の向き","ファラデーの法則","磁束のグラフと起電力","導体棒","斜めに動かす"],"file":"tb/u22.js","hash":"9aa2c743"},{"name":"磁気回路","f":2,"secs":["起磁力","磁気抵抗","磁気回路のオームの法則","磁気抵抗の単位","エアギャップ"],"file":"tb/u23.js","hash":"cccd2c89"},{"name":"自己インダクタンス","f":2,"secs":["自己誘導","自己インダクタンスと磁束","自己インダクタンスの式","巻数の2乗に比例"],"file":"tb/u24.js","hash":"bcc72daa"},{"name":"相互インダクタンスと磁気エネルギー","f":2,"secs":["相互インダクタンス","相互インダクタンスの式","結合係数","和動と差動","磁気エネルギー"],"file":"tb/u25.js","hash":"19c6024d"},{"name":"過渡現象","f":3,"secs":["過渡と定常","コイルの振る舞い","時定数","コンデンサの振る舞い","RC の時定数","放電","電圧のグラフ"],"file":"tb/u26.js","hash":"20a04863"},{"name":"正弦波交流","f":4,"secs":["交流と正弦波","周期と周波数","瞬時値の式","時刻を入れる","位相","抵抗の電流とベクトル図"],"file":"tb/u27.js","hash":"7dcd7dbb"},{"name":"平均値と実効値","f":4,"secs":["決まった値になる時刻","平均値","実効値","波高率と波形率","整流した波形"],"file":"tb/u28.js","hash":"81a878ca"},{"name":"ベクトル図","f":4,"secs":["ベクトル表示","同じ向き・逆向き","向きの違う2つ","引き算","斜めのベクトル","複素数で書く"],"file":"tb/u29.js","hash":"2995db2a"},{"name":"コイルとコンデンサ（リアクタンス）","f":4,"secs":["誘導性リアクタンス","容量性リアクタンス","周波数との関係","抵抗は同相","コイルは 90° 遅れ","コンデンサは 90° 進み"],"file":"tb/u30.js","hash":"72c07248"},{"name":"交流の直列回路","f":4,"secs":["インピーダンス","交流のオームの法則","電流を基準にした図","電圧を基準にした計算","RC 直列","RLC 直列","答えが2つ"],"file":"tb/u31.js","hash":"1e9459b5"},{"pad":1,"f":4},{"pad":1,"f":4},{"pad":1,"f":4},{"pad":1,"f":4},{"pad":1,"f":5},{"pad":1,"f":5},{"pad":1,"f":5},{"pad":1,"f":5},{"pad":1,"f":6},{"pad":1,"f":6},{"pad":1,"f":6},{"pad":1,"f":6},{"pad":1,"f":7},{"name":"直流のつなぎ（2つ）","f":0,"secs":["合成から全体の電流","矢印の位置と分流","合成の式を逆に解く","二次方程式で2つの抵抗","ミリとキロ","オームから電流の和","電圧の引き算からオーム","合成から電源の電圧を出す","電源の電圧を次の図へ持ち越す","短絡を見抜いて合成する","平衡を見抜いて合成する","比をとる","電力を出して比べる"],"file":"tb/u45.js","hash":"0dd8edce","label":"13a","prev":13},{"name":"直流のつなぎ（3つ）","f":0,"secs":["合成から全体の電流、分流","分流を2回","はしごを奥から解く","電圧と電流から逆に解く","電圧の引き算から電流の和","重ね合わせで分流する","スイッチを読んで描き直す","平衡と読んで電流を出す","2つの図の持ち越し","2つの条件を等しく置く"],"file":"tb/u46.js","hash":"c2bc4439","label":"13b","prev":45},{"name":"直流の過去問","f":0,"secs":[],"file":"tb/u47.js","hash":"e7fbb15b","label":"13c","prev":46,"pk":["r5bq6","r4bq7","h19q6","r6aq7","h28q5","r7bq7","h29q7","h18q6","r3q6","r7aq7","r7bq5","h26q6","r3q7","r4bq5","r5bq7","h27q6","h26q7","h30q5","r5bq5","h22q5","r7bq16a","r7bq16b","r6aq5","h24q6","h23q7","r2q6"],"plist":[{"u":47,"k":0,"id":"r5bq6","t":"令和5年下期 問6","st":1},{"u":6,"k":0,"id":"r2q5","t":"令和2年 問5","st":2},{"u":3,"k":1,"id":"r6bq7","t":"令和6年下期 問7","st":1},{"u":6,"k":1,"id":"r5aq7","t":"令和5年上期 問7","st":3},{"u":47,"k":1,"id":"r4bq7","t":"令和4年下期 問7","st":4},{"u":5,"k":0,"id":"h18q5","t":"平成18年 問5","st":1},{"u":3,"k":0,"id":"h21q6","t":"平成21年 問6","st":1},{"u":2,"k":0,"id":"h25q5","t":"平成25年 問5","st":2},{"u":47,"k":2,"id":"h19q6","t":"平成19年 問6","st":2},{"u":47,"k":3,"id":"r6aq7","t":"令和6年上期 問7","st":3},{"u":47,"k":4,"id":"h28q5","t":"平成28年 問5","st":3},{"u":47,"k":5,"id":"r7bq7","t":"令和7年下期 問7","st":3},{"u":47,"k":6,"id":"h29q7","t":"平成29年 問7","st":3},{"u":47,"k":7,"id":"h18q6","t":"平成18年 問6","st":3},{"u":10,"k":0,"id":"r2q7","t":"令和2年 問7","st":4},{"u":47,"k":8,"id":"r3q6","t":"令和3年 問6","st":4},{"u":47,"k":9,"id":"r7aq7","t":"令和7年上期 問7","st":1},{"u":47,"k":10,"id":"r7bq5","t":"令和7年下期 問5","st":2},{"u":47,"k":11,"id":"h26q6","t":"平成26年 問6","st":2},{"u":5,"k":2,"id":"h27q4","t":"平成27年 問4","st":3},{"u":8,"k":1,"id":"h23q6","t":"平成23年 問6","st":3},{"u":47,"k":12,"id":"r3q7","t":"令和3年 問7","st":4},{"u":4,"k":4,"id":"h25q8","t":"平成25年 問8","st":4},{"u":8,"k":2,"id":"h29q5","t":"平成29年 問5","st":4},{"u":9,"k":0,"id":"r5aq6","t":"令和5年上期 問6","st":1},{"u":9,"k":1,"id":"r6bq6","t":"令和6年下期 問6","st":2},{"u":5,"k":1,"id":"r6aq6","t":"令和6年上期 問6","st":2},{"u":47,"k":13,"id":"r4bq5","t":"令和4年下期 問5","st":2},{"u":47,"k":14,"id":"r5bq7","t":"令和5年下期 問7","st":2},{"u":4,"k":1,"id":"h28q6","t":"平成28年 問6","st":2},{"u":8,"k":0,"id":"r4aq7","t":"令和4年上期 問7","st":3},{"u":47,"k":15,"id":"h27q6","t":"平成27年 問6","st":3},{"u":47,"k":16,"id":"h26q7","t":"平成26年 問7","st":3},{"u":6,"k":2,"id":"h24q5","t":"平成24年 問5","st":3},{"u":47,"k":17,"id":"h30q5","t":"平成30年 問5","st":3},{"u":47,"k":18,"id":"r5bq5","t":"令和5年下期 問5","st":2},{"u":4,"k":0,"id":"r4aq5","t":"令和4年上期 問5","st":2},{"u":47,"k":19,"id":"h22q5","t":"平成22年 問5","st":2},{"u":47,"k":20,"id":"r7bq16a","t":"令和7年下期 問16(a)","st":3},{"u":47,"k":21,"id":"r7bq16b","t":"令和7年下期 問16(b)","st":3},{"u":47,"k":22,"id":"r6aq5","t":"令和6年上期 問5","st":3},{"u":4,"k":2,"id":"r1q5","t":"令和元年 問5","st":3},{"u":9,"k":2,"id":"h30q7","t":"平成30年 問7","st":4},{"u":47,"k":23,"id":"h24q6","t":"平成24年 問6","st":2},{"u":4,"k":3,"id":"r7aq6","t":"令和7年上期 問6","st":3},{"u":47,"k":24,"id":"h23q7","t":"平成23年 問7","st":3},{"u":47,"k":25,"id":"r2q6","t":"令和2年 問6","st":2},{"u":5,"k":3,"id":"h22q6","t":"平成22年 問6","st":3}]},{"name":"静電気のつなぎ（2つ）","f":1,"secs":["誘電体を直列・並列と読む","違うコンデンサの直列の電圧","直列のコンデンサの中の電界","つないだまま・切り離した","極板の形から合成","直並列の電荷","合成から静電エネルギー","電荷の合計を並列の合成で割る","電界の強さから電束密度","電界の強さから運ぶ仕事","一直線上の力の足し引き","10のべき乗のまま計算する"],"file":"tb/u48.js","hash":"6b786336","label":"18a","prev":18},{"name":"静電気のつなぎ（3つ）","f":1,"secs":["層の中の電界","直列で充電して並列につなぐ","2つの回路のエネルギーを比べる","極板の形から合成して電荷","切り離して距離を変える","直並列の電荷","2つの図のエネルギーを等しく置く","一直線上で力が 0 になる電荷"],"file":"tb/u49.js","hash":"84c7691d","label":"18b","prev":48},{"name":"静電気の過去問","f":1,"secs":[],"file":"tb/u50.js","hash":"89edd139","label":"18c","prev":49,"pk":["h29q1","r3q2","h21q2","h23q1","r7aq17a","r4bq1","r7bq2","r1q1","h27q1","h28q7","h20q2","h22q2","r7bq1","r6bq1","r5aq1","h23q2","h27q2","r1q2","h26q5","r4aq10","r3q1","r7aq1","r4bq6","r4aq17a","r4aq17b","h25q2","r4aq6","h19q4","r4aq1","h21q17b","r6bq17a","r6bq17b","h29q2","h24q15a","h24q15b","r4bq17a"],"plist":[{"u":50,"k":0,"id":"h29q1","t":"平成29年 問1","st":1},{"u":50,"k":1,"id":"r3q2","t":"令和3年 問2","st":2},{"u":50,"k":2,"id":"h21q2","t":"平成21年 問2","st":2},{"u":50,"k":3,"id":"h23q1","t":"平成23年 問1","st":1},{"u":50,"k":4,"id":"r7aq17a","t":"令和7年上期 問17(a)","st":3},{"u":50,"k":5,"id":"r4bq1","t":"令和4年下期 問1","st":1},{"u":50,"k":6,"id":"r7bq2","t":"令和7年下期 問2","st":2},{"u":50,"k":7,"id":"r1q1","t":"令和元年 問1","st":2},{"u":50,"k":8,"id":"h27q1","t":"平成27年 問1","st":2},{"u":50,"k":9,"id":"h28q7","t":"平成28年 問7","st":3},{"u":50,"k":10,"id":"h20q2","t":"平成20年 問2","st":3},{"u":50,"k":11,"id":"h22q2","t":"平成22年 問2","st":1},{"u":50,"k":12,"id":"r7bq1","t":"令和7年下期 問1","st":2},{"u":50,"k":13,"id":"r6bq1","t":"令和6年下期 問1","st":2},{"u":50,"k":14,"id":"r5aq1","t":"令和5年上期 問1","st":2},{"u":50,"k":15,"id":"h23q2","t":"平成23年 問2","st":2},{"u":50,"k":16,"id":"h27q2","t":"平成27年 問2","st":2},{"u":50,"k":17,"id":"r1q2","t":"令和元年 問2","st":3},{"u":50,"k":18,"id":"h26q5","t":"平成26年 問5","st":3},{"u":50,"k":19,"id":"r4aq10","t":"令和4年上期 問10","st":3},{"u":50,"k":20,"id":"r3q1","t":"令和3年 問1","st":4},{"u":50,"k":21,"id":"r7aq1","t":"令和7年上期 問1","st":2},{"u":50,"k":22,"id":"r4bq6","t":"令和4年下期 問6","st":2},{"u":50,"k":23,"id":"r4aq17a","t":"令和4年上期 問17(a)","st":2},{"u":50,"k":24,"id":"r4aq17b","t":"令和4年上期 問17(b)","st":2},{"u":50,"k":25,"id":"h25q2","t":"平成25年 問2","st":2},{"u":50,"k":26,"id":"r4aq6","t":"令和4年上期 問6","st":3},{"u":50,"k":27,"id":"h19q4","t":"平成19年 問4","st":2},{"u":50,"k":28,"id":"r4aq1","t":"令和4年上期 問1","st":3},{"u":50,"k":29,"id":"h21q17b","t":"平成21年 問17(b)","st":2},{"u":50,"k":30,"id":"r6bq17a","t":"令和6年下期 問17(a)","st":3},{"u":50,"k":31,"id":"r6bq17b","t":"令和6年下期 問17(b)","st":3},{"u":50,"k":32,"id":"h29q2","t":"平成29年 問2","st":4},{"u":50,"k":33,"id":"h24q15a","t":"平成24年 問15(a)","st":3},{"u":50,"k":34,"id":"h24q15b","t":"平成24年 問15(b)","st":3},{"u":50,"k":35,"id":"r4bq17a","t":"令和4年下期 問17(a)","st":3}]},{"name":"磁気のつなぎ（2つ）","f":2,"secs":["2本の導体の磁界を足す・引く","2つの磁極の磁界を足す・引く","2つの磁界の式を等しく置く","平行な2本の力から逆に解く","右ねじから左手で力の向き","磁界の強さから磁束密度","電流のグラフから自己誘導起電力","磁束鎖交数から起電力","磁束鎖交数から磁気エネルギー","和動から結合係数","導体棒の起電力から電流","単位を式から出す（磁気）","文の正誤（磁界・電磁力・電磁誘導）","文の正誤（磁気回路・インダクタンス）"],"file":"tb/u51.js","hash":"57667235","label":"25a","prev":25},{"name":"磁気のつなぎ（3つ）","f":2,"secs":["2本の導体の磁界が 0 になる点","辺ごとの磁界を足して比べる","四角いループに働く力","ファラデーの法則と自己誘導を等しく置く","エアギャップのある磁気回路の巻数","和動と差動の2つの測定","鉄心の透磁率を逆に出す"],"file":"tb/u52.js","hash":"341f520e","label":"25b","prev":51},{"name":"磁気の過去問","f":2,"secs":[],"file":"tb/u53.js","hash":"b85ea6cc","label":"25c","prev":52,"pk":["r7bq3","r6bq3","h22q3","h20q3","r4aq4","h29q3","r7aq5","r7aq3","r6bq4","h23q3","r8aq4","r5aq10","r2q4","h24q4","r2q3","r4aq3","r7aq4","r5aq3","r4bq3","r1q4","h26q3","h21q3","r7aq14","r5bq4","r5aq4","h23q4","h24q3","h18q4","r6aq4","h23q14","h28q8","r3q4","h26q4","r6aq3","r6bq14","h29q17b","h20q4"],"plist":[{"u":53,"k":0,"id":"r7bq3","t":"令和7年下期 問3","st":1},{"u":53,"k":1,"id":"r6bq3","t":"令和6年下期 問3","st":1},{"u":53,"k":2,"id":"h22q3","t":"平成22年 問3","st":1},{"u":53,"k":3,"id":"h20q3","t":"平成20年 問3","st":1},{"u":53,"k":4,"id":"r4aq4","t":"令和4年上期 問4","st":2},{"u":53,"k":5,"id":"h29q3","t":"平成29年 問3","st":2},{"u":53,"k":6,"id":"r7aq5","t":"令和7年上期 問5","st":2},{"u":53,"k":7,"id":"r7aq3","t":"令和7年上期 問3","st":3},{"u":53,"k":8,"id":"r6bq4","t":"令和6年下期 問4","st":1},{"u":53,"k":9,"id":"h23q3","t":"平成23年 問3","st":1},{"u":53,"k":10,"id":"r8aq4","t":"令和8年上期 問4","st":2},{"u":53,"k":11,"id":"r5aq10","t":"令和5年上期 問10","st":2},{"u":53,"k":12,"id":"r2q4","t":"令和2年 問4","st":2},{"u":53,"k":13,"id":"h24q4","t":"平成24年 問4","st":2},{"u":53,"k":14,"id":"r2q3","t":"令和2年 問3","st":2},{"u":53,"k":15,"id":"r4aq3","t":"令和4年上期 問3","st":3},{"u":53,"k":16,"id":"r7aq4","t":"令和7年上期 問4","st":1},{"u":53,"k":17,"id":"r5aq3","t":"令和5年上期 問3","st":2},{"u":53,"k":18,"id":"r4bq3","t":"令和4年下期 問3","st":2},{"u":53,"k":19,"id":"r1q4","t":"令和元年 問4","st":2},{"u":53,"k":20,"id":"h26q3","t":"平成26年 問3","st":2},{"u":53,"k":21,"id":"h21q3","t":"平成21年 問3","st":2},{"u":53,"k":22,"id":"r7aq14","t":"令和7年上期 問14","st":2},{"u":53,"k":23,"id":"r5bq4","t":"令和5年下期 問4","st":3},{"u":53,"k":24,"id":"r5aq4","t":"令和5年上期 問4","st":3},{"u":53,"k":25,"id":"h23q4","t":"平成23年 問4","st":3},{"u":53,"k":26,"id":"h24q3","t":"平成24年 問3","st":4},{"u":53,"k":27,"id":"h18q4","t":"平成18年 問4","st":1},{"u":53,"k":28,"id":"r6aq4","t":"令和6年上期 問4","st":2},{"u":53,"k":29,"id":"h23q14","t":"平成23年 問14","st":2},{"u":53,"k":30,"id":"h28q8","t":"平成28年 問8","st":2},{"u":53,"k":31,"id":"r3q4","t":"令和3年 問4","st":3},{"u":53,"k":32,"id":"h26q4","t":"平成26年 問4","st":3},{"u":53,"k":33,"id":"r6aq3","t":"令和6年上期 問3","st":2},{"u":53,"k":34,"id":"r6bq14","t":"令和6年下期 問14","st":3},{"u":53,"k":35,"id":"h29q17b","t":"平成29年 問17(b)","st":3},{"u":53,"k":36,"id":"h20q4","t":"平成20年 問4","st":3}]},{"name":"過渡現象のつなぎ（2つ）","f":3,"secs":["瞬間のコンデンサと直並列","瞬間のコイルと合成","定常のコイル・コンデンサと並列","定常の電流から磁気エネルギー","定常の電圧から静電エネルギー","放電で抵抗が使うエネルギー","内部抵抗を足して時定数","切り換えた後の閉回路で時定数","合成した R と C で時定数","コンデンサから見た合成抵抗で時定数","文の正誤（過渡現象）","キロ・マイクロ・ミリを掛ける（時定数）"],"file":"tb/u54.js","hash":"b0a147f9","label":"26a","prev":26},{"name":"過渡現象のつなぎ（3つ）","f":3,"secs":["瞬間と定常の電流の比","比から逆に抵抗を出す","定常のエネルギーの和","テブナンで時定数と最後の電圧","放電：時定数とエネルギー","合成した R と C の時定数を比べる"],"file":"tb/u55.js","hash":"14b15f0e","label":"26b","prev":54},{"name":"過渡現象の過去問","f":3,"secs":[],"file":"tb/u56.js","hash":"413b7a4a","label":"26c","prev":55,"pk":["h20q10","h30q10","h18q10","r1q10","h29q10","r1q7","r6bq10","h19q10","h27q7","r8aq10","r5bq10","r2q10","h22q10","r6bq5","h28q10"],"plist":[{"u":56,"k":0,"id":"h20q10","t":"平成20年 問10","st":1},{"u":56,"k":1,"id":"h30q10","t":"平成30年 問10","st":1},{"u":56,"k":2,"id":"h18q10","t":"平成18年 問10","st":1},{"u":56,"k":3,"id":"r1q10","t":"令和元年 問10","st":2},{"u":56,"k":4,"id":"h29q10","t":"平成29年 問10","st":2},{"u":56,"k":5,"id":"r1q7","t":"令和元年 問7","st":3},{"u":56,"k":6,"id":"r6bq10","t":"令和6年下期 問10","st":2},{"u":56,"k":7,"id":"h19q10","t":"平成19年 問10","st":2},{"u":56,"k":8,"id":"h27q7","t":"平成27年 問7","st":2},{"u":56,"k":9,"id":"r8aq10","t":"令和8年上期 問10","st":2},{"u":56,"k":10,"id":"r5bq10","t":"令和5年下期 問10","st":3},{"u":56,"k":11,"id":"r2q10","t":"令和2年 問10","st":3},{"u":56,"k":12,"id":"h22q10","t":"平成22年 問10","st":3},{"u":56,"k":13,"id":"r6bq5","t":"令和6年下期 問5","st":3},{"u":56,"k":14,"id":"h28q10","t":"平成28年 問10","st":3}]}],"order":[1,2,3,4,5,6,7,8,9,10,11,12,13,45,46,47,14,15,16,17,18,48,49,50,19,20,21,22,23,24,25,51,52,53,26,54,55,56,27,28,29,30,31],"x2":{}};
+var TBD = {"ver":"2026-11-27 17:08 版　新：抵抗・コンデンサをまとめる時に動いて1つになり、前の形が薄く残る・ペンで選択肢を選びやすく・ボタンを長押しで名前・題を押すと最新の版に更新","fields":["直流回路","静電気","磁気","過渡現象","交流","三相","電子理論","電気計測"],"units":[{"name":"オームの法則","f":0,"secs":["電流","電圧","抵抗","オームの法則","式の変形"],"file":"tb/u01.js","hash":"243206c1"},{"name":"直列回路と並列回路","f":0,"secs":["直列回路","直列の電圧","並列回路","並列の電圧","直並列"],"file":"tb/u02.js","hash":"4c2aedc2","pk":["h25q5"],"pm":1},{"name":"合成抵抗","f":0,"secs":["電位と電圧降下","直列の合成抵抗","並列の合成抵抗（2つ）","並列の合成抵抗（3つ以上）","直並列の合成抵抗","合成抵抗から全体の電流"],"file":"tb/u03.js","hash":"c12fe44c","pk":["h21q6","r6bq7"],"pm":1},{"name":"分圧と分流","f":0,"secs":["分圧（2つの抵抗）","分圧（3つ以上）","分流（2つの抵抗）","分流（3つ以上）","短絡","分かれた電流から全体の電流"],"file":"tb/u04.js","hash":"2a5f9c60","pk":["r4aq5","h28q6","r1q5","r7aq6","h25q8"],"pm":1},{"name":"キルヒホッフの法則","f":0,"secs":["キルヒホッフの第1法則","キルヒホッフの第2法則","閉回路の向きと符号","直列の電源をまとめる","ループ電流法で式を立てる","連立方程式を解く","電位の基準を決める"],"file":"tb/u05.js","hash":"6a418606","pk":["h18q5","r6aq6","h27q4","h22q6"],"pm":1},{"name":"抵抗率と温度","f":0,"secs":["抵抗率","単位を式から出す","長さと断面積","抵抗を長さで分ける","コンダクタンス","導電率","温度と抵抗","抵抗温度係数","温度が変わった後の抵抗"],"file":"tb/u06.js","hash":"2dbdf96f","pk":["r2q5","r5aq7","h24q5"],"pm":1},{"name":"ブリッジ回路","f":0,"secs":["ブリッジ回路の形","ブリッジの平衡","平衡条件","平衡なら真ん中を消す","平衡していないブリッジ"],"file":"tb/u07.js","hash":"dfc764c9"},{"name":"Δ-Y変換","f":0,"secs":["Δ結線とY結線","Δ から Y への変換","Y から Δ への変換","等しい抵抗の Δ-Y変換","ブリッジの中の Δ","Δ の中の Y"],"file":"tb/u08.js","hash":"05dd55b2","pk":["r4aq7","h23q6","h29q5"],"pm":1},{"name":"重ね合わせの理","f":0,"secs":["重ね合わせの理","向きが逆の成分","電流源と開放","電圧源と電流源が混ざる回路","書かずに足す"],"file":"tb/u09.js","hash":"2cc27a7c","pk":["r5aq6","r6bq6","h30q7"],"pm":1},{"name":"テブナンの定理","f":0,"secs":["テブナンの定理","a・b 間の電圧","a・b 間の合成抵抗","平衡しないブリッジ","電流源の回路"],"file":"tb/u10.js","hash":"2d8661d1","pk":["r2q7"],"pm":1},{"name":"ミルマンの定理","f":0,"secs":["ミルマンの定理","分母と分子の意味","3つの枝で計算する","電源の無い枝","枝の電流"],"file":"tb/u11.js","hash":"886995f4"},{"name":"電力と電力量","f":0,"secs":["電力","電力の3つの式","電力量","回路の電力量","グラフの面積"],"file":"tb/u12.js","hash":"922f87c3"},{"name":"電池の内部抵抗と最大電力","f":0,"secs":["内部抵抗","負荷の電力","最大電力の条件","電源側の合成抵抗"],"file":"tb/u13.js","hash":"485c4528"},{"name":"クーロンの法則","f":1,"secs":["点電荷とクーロン力","クーロンの法則","距離の2乗に反比例","符号の扱い","電荷が3つ"],"file":"tb/u14.js","hash":"dda788c4"},{"name":"電界と電位","f":1,"secs":["電界の強さ","電界の中の力","誘電率","電位","電位差と仕事","平行な極板の間の電界"],"file":"tb/u15.js","hash":"37f20808"},{"name":"電束と電気力線","f":1,"secs":["電束","電気力線","電束密度と電気力線の密度","電気力線の性質"],"file":"tb/u16.js","hash":"0c3fd7de"},{"name":"コンデンサ","f":1,"secs":["電荷と電圧","平行平板コンデンサ","コンデンサの直列","直列の電圧","コンデンサの並列","誘電体の入れ方"],"file":"tb/u17.js","hash":"6af2257f"},{"name":"静電エネルギーと電荷の移動","f":1,"secs":["静電エネルギー","静電エネルギーの式の変形","直列の電圧と電荷","電荷の合計は変わらない","つなぎ替え"],"file":"tb/u18.js","hash":"3fa6eb32"},{"name":"磁界と磁束","f":2,"secs":["磁界と磁極","磁気の力","透磁率","磁界の強さと磁力線","磁束と磁束密度"],"file":"tb/u19.js","hash":"edd172b8"},{"name":"電流がつくる磁界","f":2,"secs":["右ねじの法則","直線の導体","円形コイルの中心","環状ソレノイド"],"file":"tb/u20.js","hash":"fe722f59"},{"name":"電磁力","f":2,"secs":["電磁力の向き","フレミングの左手の法則","電磁力の大きさ","斜めの導体","平行な2本の導体"],"file":"tb/u21.js","hash":"0cbe73e7"},{"name":"電磁誘導","f":2,"secs":["電磁誘導","誘導電流の向き","ファラデーの法則","磁束のグラフと起電力","導体棒","斜めに動かす"],"file":"tb/u22.js","hash":"9aa2c743"},{"name":"磁気回路","f":2,"secs":["起磁力","磁気抵抗","磁気回路のオームの法則","磁気抵抗の単位","エアギャップ"],"file":"tb/u23.js","hash":"cccd2c89"},{"name":"自己インダクタンス","f":2,"secs":["自己誘導","自己インダクタンスと磁束","自己インダクタンスの式","巻数の2乗に比例"],"file":"tb/u24.js","hash":"bcc72daa"},{"name":"相互インダクタンスと磁気エネルギー","f":2,"secs":["相互インダクタンス","相互インダクタンスの式","結合係数","和動と差動","磁気エネルギー"],"file":"tb/u25.js","hash":"19c6024d"},{"name":"過渡現象","f":3,"secs":["過渡と定常","コイルの振る舞い","時定数","コンデンサの振る舞い","RC の時定数","放電","電圧のグラフ"],"file":"tb/u26.js","hash":"20a04863"},{"name":"正弦波交流","f":4,"secs":["交流と正弦波","周期と周波数","瞬時値の式","時刻を入れる","位相","抵抗の電流とベクトル図"],"file":"tb/u27.js","hash":"7dcd7dbb"},{"name":"平均値と実効値","f":4,"secs":["決まった値になる時刻","平均値","実効値","波高率と波形率","整流した波形"],"file":"tb/u28.js","hash":"81a878ca"},{"name":"ベクトル図","f":4,"secs":["ベクトル表示","同じ向き・逆向き","向きの違う2つ","引き算","斜めのベクトル","複素数で書く"],"file":"tb/u29.js","hash":"2995db2a"},{"name":"コイルとコンデンサ（リアクタンス）","f":4,"secs":["誘導性リアクタンス","容量性リアクタンス","周波数との関係","抵抗は同相","コイルは 90° 遅れ","コンデンサは 90° 進み"],"file":"tb/u30.js","hash":"72c07248"},{"name":"交流の直列回路","f":4,"secs":["インピーダンス","交流のオームの法則","電流を基準にした図","電圧を基準にした計算","RC 直列","RLC 直列","答えが2つ"],"file":"tb/u31.js","hash":"1e9459b5"},{"pad":1,"f":4},{"pad":1,"f":4},{"pad":1,"f":4},{"pad":1,"f":4},{"pad":1,"f":5},{"pad":1,"f":5},{"pad":1,"f":5},{"pad":1,"f":5},{"pad":1,"f":6},{"pad":1,"f":6},{"pad":1,"f":6},{"pad":1,"f":6},{"pad":1,"f":7},{"name":"直流のつなぎ（2つ）","f":0,"secs":["合成から全体の電流","矢印の位置と分流","合成の式を逆に解く","二次方程式で2つの抵抗","ミリとキロ","オームから電流の和","電圧の引き算からオーム","合成から電源の電圧を出す","電源の電圧を次の図へ持ち越す","短絡を見抜いて合成する","平衡を見抜いて合成する","比をとる","電力を出して比べる"],"file":"tb/u45.js","hash":"0dd8edce","label":"13a","prev":13},{"name":"直流のつなぎ（3つ）","f":0,"secs":["合成から全体の電流、分流","分流を2回","はしごを奥から解く","電圧と電流から逆に解く","電圧の引き算から電流の和","重ね合わせで分流する","スイッチを読んで描き直す","平衡と読んで電流を出す","2つの図の持ち越し","2つの条件を等しく置く"],"file":"tb/u46.js","hash":"c2bc4439","label":"13b","prev":45},{"name":"直流の過去問","f":0,"secs":[],"file":"tb/u47.js","hash":"e7fbb15b","label":"13c","prev":46,"pk":["r5bq6","r4bq7","h19q6","r6aq7","h28q5","r7bq7","h29q7","h18q6","r3q6","r7aq7","r7bq5","h26q6","r3q7","r4bq5","r5bq7","h27q6","h26q7","h30q5","r5bq5","h22q5","r7bq16a","r7bq16b","r6aq5","h24q6","h23q7","r2q6"],"plist":[{"u":47,"k":0,"id":"r5bq6","t":"令和5年下期 問6","st":1},{"u":6,"k":0,"id":"r2q5","t":"令和2年 問5","st":2},{"u":3,"k":1,"id":"r6bq7","t":"令和6年下期 問7","st":1},{"u":6,"k":1,"id":"r5aq7","t":"令和5年上期 問7","st":3},{"u":47,"k":1,"id":"r4bq7","t":"令和4年下期 問7","st":4},{"u":5,"k":0,"id":"h18q5","t":"平成18年 問5","st":1},{"u":3,"k":0,"id":"h21q6","t":"平成21年 問6","st":1},{"u":2,"k":0,"id":"h25q5","t":"平成25年 問5","st":2},{"u":47,"k":2,"id":"h19q6","t":"平成19年 問6","st":2},{"u":47,"k":3,"id":"r6aq7","t":"令和6年上期 問7","st":3},{"u":47,"k":4,"id":"h28q5","t":"平成28年 問5","st":3},{"u":47,"k":5,"id":"r7bq7","t":"令和7年下期 問7","st":3},{"u":47,"k":6,"id":"h29q7","t":"平成29年 問7","st":3},{"u":47,"k":7,"id":"h18q6","t":"平成18年 問6","st":3},{"u":10,"k":0,"id":"r2q7","t":"令和2年 問7","st":4},{"u":47,"k":8,"id":"r3q6","t":"令和3年 問6","st":4},{"u":47,"k":9,"id":"r7aq7","t":"令和7年上期 問7","st":1},{"u":47,"k":10,"id":"r7bq5","t":"令和7年下期 問5","st":2},{"u":47,"k":11,"id":"h26q6","t":"平成26年 問6","st":2},{"u":5,"k":2,"id":"h27q4","t":"平成27年 問4","st":3},{"u":8,"k":1,"id":"h23q6","t":"平成23年 問6","st":3},{"u":47,"k":12,"id":"r3q7","t":"令和3年 問7","st":4},{"u":4,"k":4,"id":"h25q8","t":"平成25年 問8","st":4},{"u":8,"k":2,"id":"h29q5","t":"平成29年 問5","st":4},{"u":9,"k":0,"id":"r5aq6","t":"令和5年上期 問6","st":1},{"u":9,"k":1,"id":"r6bq6","t":"令和6年下期 問6","st":2},{"u":5,"k":1,"id":"r6aq6","t":"令和6年上期 問6","st":2},{"u":47,"k":13,"id":"r4bq5","t":"令和4年下期 問5","st":2},{"u":47,"k":14,"id":"r5bq7","t":"令和5年下期 問7","st":2},{"u":4,"k":1,"id":"h28q6","t":"平成28年 問6","st":2},{"u":8,"k":0,"id":"r4aq7","t":"令和4年上期 問7","st":3},{"u":47,"k":15,"id":"h27q6","t":"平成27年 問6","st":3},{"u":47,"k":16,"id":"h26q7","t":"平成26年 問7","st":3},{"u":6,"k":2,"id":"h24q5","t":"平成24年 問5","st":3},{"u":47,"k":17,"id":"h30q5","t":"平成30年 問5","st":3},{"u":47,"k":18,"id":"r5bq5","t":"令和5年下期 問5","st":2},{"u":4,"k":0,"id":"r4aq5","t":"令和4年上期 問5","st":2},{"u":47,"k":19,"id":"h22q5","t":"平成22年 問5","st":2},{"u":47,"k":20,"id":"r7bq16a","t":"令和7年下期 問16(a)","st":3},{"u":47,"k":21,"id":"r7bq16b","t":"令和7年下期 問16(b)","st":3},{"u":47,"k":22,"id":"r6aq5","t":"令和6年上期 問5","st":3},{"u":4,"k":2,"id":"r1q5","t":"令和元年 問5","st":3},{"u":9,"k":2,"id":"h30q7","t":"平成30年 問7","st":4},{"u":47,"k":23,"id":"h24q6","t":"平成24年 問6","st":2},{"u":4,"k":3,"id":"r7aq6","t":"令和7年上期 問6","st":3},{"u":47,"k":24,"id":"h23q7","t":"平成23年 問7","st":3},{"u":47,"k":25,"id":"r2q6","t":"令和2年 問6","st":2},{"u":5,"k":3,"id":"h22q6","t":"平成22年 問6","st":3}]},{"name":"静電気のつなぎ（2つ）","f":1,"secs":["誘電体を直列・並列と読む","違うコンデンサの直列の電圧","直列のコンデンサの中の電界","つないだまま・切り離した","極板の形から合成","直並列の電荷","合成から静電エネルギー","電荷の合計を並列の合成で割る","電界の強さから電束密度","電界の強さから運ぶ仕事","一直線上の力の足し引き","10のべき乗のまま計算する"],"file":"tb/u48.js","hash":"6b786336","label":"18a","prev":18},{"name":"静電気のつなぎ（3つ）","f":1,"secs":["層の中の電界","直列で充電して並列につなぐ","2つの回路のエネルギーを比べる","極板の形から合成して電荷","切り離して距離を変える","直並列の電荷","2つの図のエネルギーを等しく置く","一直線上で力が 0 になる電荷"],"file":"tb/u49.js","hash":"84c7691d","label":"18b","prev":48},{"name":"静電気の過去問","f":1,"secs":[],"file":"tb/u50.js","hash":"89edd139","label":"18c","prev":49,"pk":["h29q1","r3q2","h21q2","h23q1","r7aq17a","r4bq1","r7bq2","r1q1","h27q1","h28q7","h20q2","h22q2","r7bq1","r6bq1","r5aq1","h23q2","h27q2","r1q2","h26q5","r4aq10","r3q1","r7aq1","r4bq6","r4aq17a","r4aq17b","h25q2","r4aq6","h19q4","r4aq1","h21q17b","r6bq17a","r6bq17b","h29q2","h24q15a","h24q15b","r4bq17a"],"plist":[{"u":50,"k":0,"id":"h29q1","t":"平成29年 問1","st":1},{"u":50,"k":1,"id":"r3q2","t":"令和3年 問2","st":2},{"u":50,"k":2,"id":"h21q2","t":"平成21年 問2","st":2},{"u":50,"k":3,"id":"h23q1","t":"平成23年 問1","st":1},{"u":50,"k":4,"id":"r7aq17a","t":"令和7年上期 問17(a)","st":3},{"u":50,"k":5,"id":"r4bq1","t":"令和4年下期 問1","st":1},{"u":50,"k":6,"id":"r7bq2","t":"令和7年下期 問2","st":2},{"u":50,"k":7,"id":"r1q1","t":"令和元年 問1","st":2},{"u":50,"k":8,"id":"h27q1","t":"平成27年 問1","st":2},{"u":50,"k":9,"id":"h28q7","t":"平成28年 問7","st":3},{"u":50,"k":10,"id":"h20q2","t":"平成20年 問2","st":3},{"u":50,"k":11,"id":"h22q2","t":"平成22年 問2","st":1},{"u":50,"k":12,"id":"r7bq1","t":"令和7年下期 問1","st":2},{"u":50,"k":13,"id":"r6bq1","t":"令和6年下期 問1","st":2},{"u":50,"k":14,"id":"r5aq1","t":"令和5年上期 問1","st":2},{"u":50,"k":15,"id":"h23q2","t":"平成23年 問2","st":2},{"u":50,"k":16,"id":"h27q2","t":"平成27年 問2","st":2},{"u":50,"k":17,"id":"r1q2","t":"令和元年 問2","st":3},{"u":50,"k":18,"id":"h26q5","t":"平成26年 問5","st":3},{"u":50,"k":19,"id":"r4aq10","t":"令和4年上期 問10","st":3},{"u":50,"k":20,"id":"r3q1","t":"令和3年 問1","st":4},{"u":50,"k":21,"id":"r7aq1","t":"令和7年上期 問1","st":2},{"u":50,"k":22,"id":"r4bq6","t":"令和4年下期 問6","st":2},{"u":50,"k":23,"id":"r4aq17a","t":"令和4年上期 問17(a)","st":2},{"u":50,"k":24,"id":"r4aq17b","t":"令和4年上期 問17(b)","st":2},{"u":50,"k":25,"id":"h25q2","t":"平成25年 問2","st":2},{"u":50,"k":26,"id":"r4aq6","t":"令和4年上期 問6","st":3},{"u":50,"k":27,"id":"h19q4","t":"平成19年 問4","st":2},{"u":50,"k":28,"id":"r4aq1","t":"令和4年上期 問1","st":3},{"u":50,"k":29,"id":"h21q17b","t":"平成21年 問17(b)","st":2},{"u":50,"k":30,"id":"r6bq17a","t":"令和6年下期 問17(a)","st":3},{"u":50,"k":31,"id":"r6bq17b","t":"令和6年下期 問17(b)","st":3},{"u":50,"k":32,"id":"h29q2","t":"平成29年 問2","st":4},{"u":50,"k":33,"id":"h24q15a","t":"平成24年 問15(a)","st":3},{"u":50,"k":34,"id":"h24q15b","t":"平成24年 問15(b)","st":3},{"u":50,"k":35,"id":"r4bq17a","t":"令和4年下期 問17(a)","st":3}]},{"name":"磁気のつなぎ（2つ）","f":2,"secs":["2本の導体の磁界を足す・引く","2つの磁極の磁界を足す・引く","2つの磁界の式を等しく置く","平行な2本の力から逆に解く","右ねじから左手で力の向き","磁界の強さから磁束密度","電流のグラフから自己誘導起電力","磁束鎖交数から起電力","磁束鎖交数から磁気エネルギー","和動から結合係数","導体棒の起電力から電流","単位を式から出す（磁気）","文の正誤（磁界・電磁力・電磁誘導）","文の正誤（磁気回路・インダクタンス）"],"file":"tb/u51.js","hash":"57667235","label":"25a","prev":25},{"name":"磁気のつなぎ（3つ）","f":2,"secs":["2本の導体の磁界が 0 になる点","辺ごとの磁界を足して比べる","四角いループに働く力","ファラデーの法則と自己誘導を等しく置く","エアギャップのある磁気回路の巻数","和動と差動の2つの測定","鉄心の透磁率を逆に出す"],"file":"tb/u52.js","hash":"341f520e","label":"25b","prev":51},{"name":"磁気の過去問","f":2,"secs":[],"file":"tb/u53.js","hash":"b85ea6cc","label":"25c","prev":52,"pk":["r7bq3","r6bq3","h22q3","h20q3","r4aq4","h29q3","r7aq5","r7aq3","r6bq4","h23q3","r8aq4","r5aq10","r2q4","h24q4","r2q3","r4aq3","r7aq4","r5aq3","r4bq3","r1q4","h26q3","h21q3","r7aq14","r5bq4","r5aq4","h23q4","h24q3","h18q4","r6aq4","h23q14","h28q8","r3q4","h26q4","r6aq3","r6bq14","h29q17b","h20q4"],"plist":[{"u":53,"k":0,"id":"r7bq3","t":"令和7年下期 問3","st":1},{"u":53,"k":1,"id":"r6bq3","t":"令和6年下期 問3","st":1},{"u":53,"k":2,"id":"h22q3","t":"平成22年 問3","st":1},{"u":53,"k":3,"id":"h20q3","t":"平成20年 問3","st":1},{"u":53,"k":4,"id":"r4aq4","t":"令和4年上期 問4","st":2},{"u":53,"k":5,"id":"h29q3","t":"平成29年 問3","st":2},{"u":53,"k":6,"id":"r7aq5","t":"令和7年上期 問5","st":2},{"u":53,"k":7,"id":"r7aq3","t":"令和7年上期 問3","st":3},{"u":53,"k":8,"id":"r6bq4","t":"令和6年下期 問4","st":1},{"u":53,"k":9,"id":"h23q3","t":"平成23年 問3","st":1},{"u":53,"k":10,"id":"r8aq4","t":"令和8年上期 問4","st":2},{"u":53,"k":11,"id":"r5aq10","t":"令和5年上期 問10","st":2},{"u":53,"k":12,"id":"r2q4","t":"令和2年 問4","st":2},{"u":53,"k":13,"id":"h24q4","t":"平成24年 問4","st":2},{"u":53,"k":14,"id":"r2q3","t":"令和2年 問3","st":2},{"u":53,"k":15,"id":"r4aq3","t":"令和4年上期 問3","st":3},{"u":53,"k":16,"id":"r7aq4","t":"令和7年上期 問4","st":1},{"u":53,"k":17,"id":"r5aq3","t":"令和5年上期 問3","st":2},{"u":53,"k":18,"id":"r4bq3","t":"令和4年下期 問3","st":2},{"u":53,"k":19,"id":"r1q4","t":"令和元年 問4","st":2},{"u":53,"k":20,"id":"h26q3","t":"平成26年 問3","st":2},{"u":53,"k":21,"id":"h21q3","t":"平成21年 問3","st":2},{"u":53,"k":22,"id":"r7aq14","t":"令和7年上期 問14","st":2},{"u":53,"k":23,"id":"r5bq4","t":"令和5年下期 問4","st":3},{"u":53,"k":24,"id":"r5aq4","t":"令和5年上期 問4","st":3},{"u":53,"k":25,"id":"h23q4","t":"平成23年 問4","st":3},{"u":53,"k":26,"id":"h24q3","t":"平成24年 問3","st":4},{"u":53,"k":27,"id":"h18q4","t":"平成18年 問4","st":1},{"u":53,"k":28,"id":"r6aq4","t":"令和6年上期 問4","st":2},{"u":53,"k":29,"id":"h23q14","t":"平成23年 問14","st":2},{"u":53,"k":30,"id":"h28q8","t":"平成28年 問8","st":2},{"u":53,"k":31,"id":"r3q4","t":"令和3年 問4","st":3},{"u":53,"k":32,"id":"h26q4","t":"平成26年 問4","st":3},{"u":53,"k":33,"id":"r6aq3","t":"令和6年上期 問3","st":2},{"u":53,"k":34,"id":"r6bq14","t":"令和6年下期 問14","st":3},{"u":53,"k":35,"id":"h29q17b","t":"平成29年 問17(b)","st":3},{"u":53,"k":36,"id":"h20q4","t":"平成20年 問4","st":3}]},{"name":"過渡現象のつなぎ（2つ）","f":3,"secs":["瞬間のコンデンサと直並列","瞬間のコイルと合成","定常のコイル・コンデンサと並列","定常の電流から磁気エネルギー","定常の電圧から静電エネルギー","放電で抵抗が使うエネルギー","内部抵抗を足して時定数","切り換えた後の閉回路で時定数","合成した R と C で時定数","コンデンサから見た合成抵抗で時定数","文の正誤（過渡現象）","キロ・マイクロ・ミリを掛ける（時定数）"],"file":"tb/u54.js","hash":"b0a147f9","label":"26a","prev":26},{"name":"過渡現象のつなぎ（3つ）","f":3,"secs":["瞬間と定常の電流の比","比から逆に抵抗を出す","定常のエネルギーの和","テブナンで時定数と最後の電圧","放電：時定数とエネルギー","合成した R と C の時定数を比べる"],"file":"tb/u55.js","hash":"14b15f0e","label":"26b","prev":54},{"name":"過渡現象の過去問","f":3,"secs":[],"file":"tb/u56.js","hash":"413b7a4a","label":"26c","prev":55,"pk":["h20q10","h30q10","h18q10","r1q10","h29q10","r1q7","r6bq10","h19q10","h27q7","r8aq10","r5bq10","r2q10","h22q10","r6bq5","h28q10"],"plist":[{"u":56,"k":0,"id":"h20q10","t":"平成20年 問10","st":1},{"u":56,"k":1,"id":"h30q10","t":"平成30年 問10","st":1},{"u":56,"k":2,"id":"h18q10","t":"平成18年 問10","st":1},{"u":56,"k":3,"id":"r1q10","t":"令和元年 問10","st":2},{"u":56,"k":4,"id":"h29q10","t":"平成29年 問10","st":2},{"u":56,"k":5,"id":"r1q7","t":"令和元年 問7","st":3},{"u":56,"k":6,"id":"r6bq10","t":"令和6年下期 問10","st":2},{"u":56,"k":7,"id":"h19q10","t":"平成19年 問10","st":2},{"u":56,"k":8,"id":"h27q7","t":"平成27年 問7","st":2},{"u":56,"k":9,"id":"r8aq10","t":"令和8年上期 問10","st":2},{"u":56,"k":10,"id":"r5bq10","t":"令和5年下期 問10","st":3},{"u":56,"k":11,"id":"r2q10","t":"令和2年 問10","st":3},{"u":56,"k":12,"id":"h22q10","t":"平成22年 問10","st":3},{"u":56,"k":13,"id":"r6bq5","t":"令和6年下期 問5","st":3},{"u":56,"k":14,"id":"h28q10","t":"平成28年 問10","st":3}]}],"order":[1,2,3,4,5,6,7,8,9,10,11,12,13,45,46,47,14,15,16,17,18,48,49,50,19,20,21,22,23,24,25,51,52,53,26,54,55,56,27,28,29,30,31],"x2":{}};
 // 教科書の画面：ホームの単元の並び・単元の節・説明（スライド）・例題と練習（問題の画面＝手書きつき）・記録
 // 記録の id：例題＝"t:単元:節:x"、練習＝"t:単元:節:p"、済み＝"t:単元:節:done"（過去問 "dc001"・ドリル "d:単元:番号" と混ざらない）
 var IC = {
@@ -1916,8 +2018,9 @@ function init(){
   ink.addEventListener("pointerdown", function(){ remeasureQ(false); }, true);   // 選択肢の当たりの枠を測り直す（remeasureQ・BACKLOG 141）
   // ホームの単元の並び（題名の帯のすぐ下）と版
   var wrap = document.querySelector("#home .wrap"), hh = wrap.querySelector(".hh");
-  var box = document.createElement("div"); box.id = "tbHome"; hh.after(box);
-  var ver = document.createElement("div"); ver.className = "tbver"; ver.textContent = TBD.ver; wrap.appendChild(ver);
+  // 版の日時と「新しくなった所」は題のすぐ下（2026-11-27 本人「一番下から一番上へ」）
+  var ver = document.createElement("div"); ver.className = "tbver"; ver.textContent = TBD.ver; hh.after(ver);
+  var box = document.createElement("div"); box.id = "tbHome"; ver.after(box);
   // 単元の画面
   var U = document.createElement("div"); U.id = "tbUnit"; U.hidden = true;
   U.innerHTML = '<div class="wrap"><div class="hh"><button class="lnk" id="tbBack">' + IC.back + '</button><h1 id="tbUName"></h1></div><div id="tbSecs"></div></div>';
@@ -2471,7 +2574,8 @@ ink.addEventListener("pointerleave", () => { if (!cur) ring.style.display = "non
 let down = null;   // 押した位置と時刻（動かさずに離したら「選ぶ」）
 ink.addEventListener("pointerdown", e => {
   if (pinch) return;
-  down = {x: e.clientX, y: e.clientY, t: Date.now(), type: e.pointerType};
+  down = {x: e.clientX, y: e.clientY, t: Date.now(), type: e.pointerType, len: 0, lx: e.clientX, ly: e.clientY};
+  down.hit = answered ? null : cbAt(pt(e));   // 押し始めの所の選択肢（2026-11-27 ペンの当たりが狭い）
   cbPress(e);
   if (!canDraw(e)) return;
   e.preventDefault(); try { ink.setPointerCapture(e.pointerId); } catch(err) {}
@@ -2483,8 +2587,11 @@ ink.addEventListener("pointerdown", e => {
 });
 ink.addEventListener("pointermove", e => {
   if (canDraw(e) && !pinch) showRing(e);           // 消しゴムの時は、ペンの位置に円を出す（PCはマウスを乗せただけでも）
-  if (down && e.pointerType === down.type) down.far = Math.max(down.far || 0, Math.hypot(e.clientX - down.x, e.clientY - down.y));   // ペンの短いタップの見分け（pointerup）
-  if (down && down.cb && (down.far || 0) >= 6) cbUnpress();
+  if (down && e.pointerType === down.type){   // ペンの短いタップの見分け（pointerup）：始めからいちばん離れた所（far）と、動いた道のりの長さ（len）
+    down.far = Math.max(down.far || 0, Math.hypot(e.clientX - down.x, e.clientY - down.y));
+    down.len += Math.hypot(e.clientX - down.lx, e.clientY - down.ly); down.lx = e.clientX; down.ly = e.clientY;
+  }
+  if (down && down.cb && ((down.far || 0) >= PEN_FAR || (down.len || 0) >= PEN_LEN)) cbUnpress();
   if (!cur || pinch) return;
   let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
   if (!evs.length) evs = [e];   // 合成したイベントでは空になる
@@ -2509,10 +2616,12 @@ ink.addEventListener("pointerup", e => {
   // ペンは、ほとんど動かさずに短く触れた時だけ選ぶ（2026-11-26 本人「選択肢のタップは Apple Pencil でもできた方がいいかも」。前は 2026-10-22 の決まりでペンでは選ばなかった）。
   //   ペンで動かして描いた線は今までどおり書き込み（選択肢の上でも選ばない）。描いた道のりのどこかが 6px 以上離れたら描いた物と見る（端だけ見ると小さな ○ を選んでしまう）。
   //   消しゴムの時は選ばない（消すつもりの点で選ばない）
-  const penTap = down.type === "pen" && tool !== "erase" && (down.far || 0) < 6;
-  if (moved < 6 && quick && (down.type === "touch" || down.type === "mouse" || penTap)){
-    const p = pt(e);
-    const hit = blocks.find(b => b.kind === "cb" && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
+  //   2026-11-27 本人「練習問題の選択肢、たまにペンだと当たり判定が狭い時がある」：ペンは 6px・0.4 秒 → 始めから 12px 未満・道のり 24px 未満・0.6 秒未満に広げた
+  //   （小さな ○ は道のりが長いので選ばない）。選択肢は押し始めの所で決め、離した所が別の選択肢でなければ選ぶ。当たりは選択肢の枠＋まわり 8px（いちばん近い枠）
+  const penTap = down.type === "pen" && tool !== "erase" && (down.far || 0) < PEN_FAR && (down.len || 0) < PEN_LEN && Date.now() - down.t < PEN_MS;
+  if ((moved < 6 && quick && (down.type === "touch" || down.type === "mouse")) || penTap){
+    const p = pt(e), h2 = cbAt(p);
+    const hit = down.hit && h2 && h2 !== down.hit ? null : (down.hit || h2);
     if (hit && !answered){
       if (wasDrawing){ strokes.pop(); history.pop(); redraw(); }
       choose(hit.set, hit.n);
@@ -2521,12 +2630,23 @@ ink.addEventListener("pointerup", e => {
   down = null;
 });
 ink.addEventListener("pointercancel", () => { laserEnd(); cur = null; down = null; cbUnpress(); });
+// 選択肢の当たり：枠の中ならその枠。枠の外でも、まわり CB_PAD（倍率100%の px）以内ならいちばん近い枠（2026-11-27 ペンの当たりが狭い）
+const CB_PAD = 8, PEN_FAR = 12, PEN_LEN = 24, PEN_MS = 600;
+function cbAt(p){
+  let best = null, bd = CB_PAD + 0.001;
+  for (const b of blocks){
+    if (b.kind !== "cb") continue;
+    const dx = Math.max(b.x - p.x, 0, p.x - (b.x + b.w)), dy = Math.max(b.y - p.y, 0, p.y - (b.y + b.h)), d = Math.hypot(dx, dy);
+    if (d < bd){ bd = d; best = b; }
+  }
+  return best;
+}
 // 選択肢の押した感：押した所の選択肢の枠を沈める（動かしたら外す＝書いた線では出ない）。消しゴムの時は出さない
 let cbDown = null;
 function cbPress(e){
   cbUnpress();
   if (answered || pinch || (e.pointerType === "pen" && tool === "erase")) return;
-  const p = pt(e), hit = blocks.find(b => b.kind === "cb" && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
+  const hit = down && down.hit;
   if (!hit) return;
   cbDown = hit.el; hit.el.classList.add("prs"); if (down) down.cb = true;
 }
@@ -2709,7 +2829,7 @@ document.addEventListener("pointerdown", e => { if (pop.classList.contains("on")
 // ペン・消しゴムのボタン：押す＝持ち替え、長押し（0.45秒）または選んでいる時にもう一度押す＝メニュー
 document.querySelectorAll("#tools [data-tool]").forEach(b => {
   let timer = null, longed = false;
-  b.addEventListener("pointerdown", () => { longed = false; timer = setTimeout(() => { longed = true; openPop(b.dataset.tool); }, 450); });
+  b.addEventListener("pointerdown", () => { longed = false; if (b.dataset.tool === "laser") return; timer = setTimeout(() => { longed = true; openPop(b.dataset.tool); }, 450); });   // レーザーの長押し＝吹き出し（2026-11-27）
   ["pointerup", "pointerleave", "pointercancel"].forEach(t => b.addEventListener(t, () => clearTimeout(timer)));
   b.addEventListener("contextmenu", e => e.preventDefault());
   b.onclick = () => {
@@ -2736,7 +2856,7 @@ window.addEventListener("resize", () => { const r = Z / ZFIT; fitZoom(); Z = ZFI
 /* ---------- 押した感（2026-11-27 本人）：ボタン・単元の行を押している間 class "prs"（CSS が少し沈めて濃くする）。
    ペン・指・マウスのどれでも。10px 以上動かしたら外す（スクロール・払う操作の邪魔をしない）。短いタップでも 0.1 秒は見せる ---------- */
 (() => {
-  const SEL = "button,.tbu.go1";
+  const SEL = "button,.tbu.go1,#appTitle";
   let el = null, x0 = 0, y0 = 0, t0 = 0;
   const off = (now) => { if (!el) return; const e = el; el = null; const w = now ? 0 : Math.max(0, 100 - (Date.now() - t0)); setTimeout(() => e.classList.remove("prs"), w); };
   document.addEventListener("pointerdown", e => {
@@ -2830,7 +2950,63 @@ $("#chapList").addEventListener("click", e => { const b = e.target.closest(".go"
 $("#goWrong").onclick = () => { const last = lastOf(); startQueue(TALL().filter(i => last[i.id] && !last[i.id].ok)); };
 function startQueue(list){ if (!list.length) return; queue = list; idx = 0; wrongs = []; $("#home").hidden = true; show(); }
 function goHome(){ clearInterval(tick); $("#imp").hidden = true; renderHome(); renderGH(); if (window.TB){ TB.renderHome(); $("#tbUnit").hidden = true; } $("#home").hidden = false; }
-$("#toHome").onclick = () => (window.TB && TB.active()) ? TB.back() : goHome();   // 教科書の問題から＝単元の画面へ
+$("#toHome").onclick = () => (window.TB && TB.active()) ? TB.back() : goHome();
+// ホームの題を押す＝最新の版に更新（2026-11-27 本人）。新しい Service Worker を確かめ、あれば切り替えて読み直す（build_pwa.py の appUpdate）。
+// 無い時も読み直す。記録（localStorage）は触らない。ホームの題だけ（勉強の途中の画面には無い）
+$("#appTitle").addEventListener("click", () => {
+  if (document.documentElement.classList.contains("updating")) return;
+  document.documentElement.classList.add("updating");
+  if (typeof window.appUpdate === "function") window.appUpdate(); else setTimeout(() => location.reload(), 300);
+});
+// ---- 長押しの吹き出し（2026-11-27 本人「長押ししたら説明が出るように。特に説明の時の右上のやつ、右の次へ・左の戻るボタン」）
+//   アイコンだけのボタンを約0.5秒押すと、ボタンのそばに名前（と1行の意味）。長押しで出した時はボタンの動作を起こさない（離した時の pointerup・click を止める）。
+//   離すか約1.5秒で消える。10px 以上動かしたら出さない。ペン・消しゴムのボタンの長押しは今まで通り太さのメニュー（メニューの見出しに名前が出る）。
+const TIPS = [
+  [".slide .snav.nr", "次へ"], [".slide .snav.nl", "前へ"], [".slide .close", "閉じる"], [".slide .swp", "図と文の左右を入れ替える"],
+  [".slide .flw", () => "電流の動き　今は" + (window.TB && !TB.opt().flow ? "止めている" : "動かしている")],
+  [".slide .mbl", () => "強調の点滅　今は" + (window.TB && !TB.opt().blink ? "止めている" : "点滅している")],
+  [".slide .dots button", b => "段 " + (b.getAttribute("aria-label") || "") + " へ"],
+  ["#undoPick", "選び直す（今の選択を取り消す）"], ["#toHome", b => b.querySelector("svg") ? "戻る" : null], ["#tbBack", "戻る"],
+  ["#tools [data-tool=laser]", "レーザーポインター"], ["#tools [data-color]", b => "ペンの色　" + b.title],
+  ["#slots .slot", b => b.title.replace("太さ", "ペンの太さ ").replace("消す範囲", "消しゴムの大きさ ")],
+  ["#undo", "書いた線を1つ戻す"], ["#redo", "戻した線をやり直す"], ["#clear", "書いた線を全部消す"],
+  ["#zoomOut", "小さくする"], ["#zoomIn", "大きくする"], ["#zoomv", "100%に戻す"], ["#finger", "指でも書く（オン・オフ）"],
+  ["#eOut", "解説を小さくする"], ["#eIn", "解説を大きくする"], ["#eZv", "解説を100%に戻す"],
+  ["#appTitle", "最新の版に更新"], ["#tbRevBtn", "復習"], ["#rvBack", "戻る"]
+];
+(() => {
+  const box = document.createElement("div"); box.id = "tip"; document.body.appendChild(box);
+  let el = null, x0 = 0, y0 = 0, timer = 0, hideT = 0, fired = null, eat = 0;
+  const textOf = b => { for (const [q, t] of TIPS) if (b.matches(q)) { const v = typeof t === "function" ? t(b) : t; if (v) return v; } return null; };
+  const target = e => { const t = e.target && e.target.closest ? e.target.closest("button,#appTitle") : null; return t && textOf(t) ? t : null; };
+  const hide = () => { clearTimeout(hideT); box.classList.remove("on"); };
+  function show(b){
+    box.textContent = textOf(b) || ""; box.style.left = "0px"; box.style.top = "0px"; box.classList.add("on");
+    const r = b.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, m = 8;
+    let x = r.left + r.width / 2 - w / 2, y = r.top - h - 8;
+    if (y < m) y = r.bottom + 8;                                   // 上に入らなければ下
+    if (r.left < 60 && r.height > 60) { x = r.right + 8; y = r.top + r.height / 2 - h / 2; }            // 左の端の縦長のボタン（前へ）は右に
+    else if (innerWidth - r.right < 60 && r.height > 60) { x = r.left - w - 8; y = r.top + r.height / 2 - h / 2; }   // 右の端（次へ）は左に
+    x = Math.max(m, Math.min(innerWidth - w - m, x)); y = Math.max(m, Math.min(innerHeight - h - m, y));
+    box.style.left = Math.round(x) + "px"; box.style.top = Math.round(y) + "px";
+    clearTimeout(hideT); hideT = setTimeout(hide, 1500);
+  }
+  document.addEventListener("pointerdown", e => {
+    clearTimeout(timer); fired = null; const b = target(e); el = b; if (!b) return;
+    x0 = e.clientX; y0 = e.clientY;
+    timer = setTimeout(() => { fired = b; show(b); }, 500);
+  }, true);
+  document.addEventListener("pointermove", e => { if (el && !fired && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) { clearTimeout(timer); el = null; } }, true);
+  document.addEventListener("pointerup", e => {
+    clearTimeout(timer);
+    if (fired){ e.stopImmediatePropagation(); e.preventDefault(); eat = Date.now(); fired = null; hide(); }
+    el = null;
+  }, true);
+  document.addEventListener("pointercancel", () => { clearTimeout(timer); if (fired) eat = Date.now(); fired = null; el = null; hide(); }, true);
+  document.addEventListener("click", e => { if (Date.now() - eat < 700){ e.stopImmediatePropagation(); e.preventDefault(); eat = 0; } }, true);
+  document.addEventListener("contextmenu", e => { if (target(e)) e.preventDefault(); }, true);
+  window.TIP = {text: textOf};   // 確かめ用
+})();   // 教科書の問題から＝単元の画面へ
 // 記録の書き出し・読み込み（機種変・バックアップ用）
 $("#exportBtn").onclick = () => {
   const blob = new Blob([JSON.stringify(REC)], {type: "application/json"}), a = document.createElement("a");
@@ -3075,6 +3251,21 @@ if ("serviceWorker" in navigator) (function(){
   sw.register("./sw.js").then(function(r){
     document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "visible") r.update().catch(function(){}); });
   }).catch(function(){});
+  // ホームの題を押した時（2026-11-27 本人「押すと最新の配信版に更新」）：新しい sw.js を取り直して確かめる（キャッシュを使わない）。
+  //   新しい版があれば入れ替わり（skipWaiting・clients.claim）→ controllerchange でホームにいるので読み込み直す。無い時もすぐ読み込み直す（同じ版の殻）。
+  //   8 秒たっても切り替わらなければ読み込み直す。記録（localStorage）は触らない
+  window.appUpdate = function(){
+    var go = function(){ if (!done) { done = true; location.reload(); } };
+    setTimeout(go, 8000);
+    sw.getRegistration().then(function(r){
+      if (!r) { go(); return; }
+      return r.update().then(function(){
+        var nw = r.installing || r.waiting;
+        if (!nw) { go(); return; }
+        nw.addEventListener("statechange", function(){ if (nw.state === "redundant") go(); });
+      });
+    }).catch(go);
+  };
 })();
 </script>
 </body></html>

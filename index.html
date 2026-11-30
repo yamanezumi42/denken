@@ -265,6 +265,10 @@ html.updating #home .hh h1 .upd{display:block;animation:updSpin .9s linear infin
     <div class="row" style="margin-top:10px"><button class="go ghost" id="impFileBtn">ファイルから読み込む</button><input type="file" id="impFile" accept=".json,application/json" multiple hidden></div>
     <div id="impLog"></div>
   </div>
+  <div class="card" id="rgCard">
+    <div class="row"><span class="lab">リジーム</span><span class="sp"></span><span class="note2" id="rgState"></span><div class="seg" id="rgSeg"><button data-v="0" class="on">切</button><button data-v="1">入</button></div></div>
+    <div class="row" style="margin-top:8px"><span class="lab" style="width:90px">トークン</span><input id="rgTok" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1;height:36px;font-size:15px;padding:0 8px;border:1px solid var(--line);border-radius:8px"><button class="lnk" id="rgTokSave">保存</button><button class="lnk" id="rgTokDel" title="トークンを消す"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg></button></div>
+  </div>
 </div></div>
 <div id="eraserRing"></div>
 <canvas id="laser"></canvas>
@@ -3224,11 +3228,145 @@ $("#impTokSave").onclick = async () => {
   syncNow();
 };
 
+/* ---------- リジーム連動（SPEC §19・約束＝Desktop\リジーム\連動_電験.md） ---------- */
+/* REGIME:CORE:BEGIN（textbook\check_regime.js が node で取り出して試す。DOM を使わない） */
+function rgIso(t){
+  const d = new Date(t), off = -d.getTimezoneOffset(), p = (n, w = 2) => String(Math.abs(n)).padStart(w, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(), 3)}${off >= 0 ? "+" : "-"}${p(Math.trunc(off / 60))}:${p(off % 60)}`;
+}
+// env = {fetch, load(key)→obj|null, save(key, obj), now()→ms, rnd()→0..1}
+function rgMake(env){
+  const IDLE = 120000, CUT = 300000, API = "https://api.github.com/repos/yamanezumi42/regime-records/contents/";
+  const KS = "denken_regime", KO = "denken_regime_out";
+  const S = Object.assign({on: false, token: "", dev: "", sha: "", err: "", ok: ""}, env.load(KS) || {});
+  if (!S.dev) S.dev = "dk-" + Math.floor(env.rnd() * 36 ** 6).toString(36).padStart(6, "0");
+  const O = Object.assign({batches: [], now: null}, env.load(KO) || {});
+  const save = () => { env.save(KS, S); env.save(KO, O); };
+  save();
+  let open = false, session = "", since = 0, segFrom = null, last = 0, pend = [], nb = 0, lastCut = 0, busy = false, again = false;
+  const p2 = n => String(n).padStart(2, "0");
+  function mkSession(t){
+    const d = new Date(t);
+    return `s${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}-${Math.floor(env.rnd() * 1296).toString(36).padStart(2, "0")}`;
+  }
+  function closeSeg(end){
+    if (segFrom === null) return;
+    const sec = Math.round((end - segFrom) / 1000);
+    if (sec >= 1) pend.push({t: rgIso(end), k: "active", from: rgIso(segFrom), sec});
+    segFrom = null;
+  }
+  function freeze(){                     // 溜まった出来事を1ファイル分に固める（名前と中身は固めた時に決まる＝送り直しても同じ物）
+    if (!pend.length) return;
+    const d = pend[0].t.slice(0, 10).split("-");
+    nb++;
+    O.batches.push({path: `denken/${d[0]}/${d[1]}/${d[2]}/${S.dev}-${session}-${nb}.json`,
+      body: {schema: 1, app: "denken", device: S.dev, session, events: pend}});
+    pend = [];
+  }
+  function setNow(state, t){ O.now = {schema: 1, app: "denken", device: S.dev, session, state, since: rgIso(since), at: rgIso(t)}; }
+  const active = () => S.on && !!S.token;
+  const core = {
+    show(t){ if (!active() || open) return; open = true; session = mkSession(t); since = t; nb = 0; segFrom = t; last = t; lastCut = t;
+      pend.push({t: rgIso(t), k: "open"}); freeze(); setNow("open", t); save(); },
+    input(t){ if (!open) return;
+      if (segFrom !== null && t - last > IDLE) closeSeg(last);
+      if (segFrom === null) segFrom = t;
+      last = t; },
+    tick(t){ if (!open) return false;
+      if (segFrom !== null && t - last > IDLE) closeSeg(last);
+      if (t - lastCut >= CUT){ core.cut(t); return true; }
+      return false; },
+    cut(t){ if (!open) return; lastCut = t;
+      if (segFrom !== null){ if (t - last <= IDLE){ closeSeg(t); segFrom = t; } else closeSeg(last); }
+      freeze(); setNow("open", t); save(); },
+    hide(t){ if (!open) return;
+      if (segFrom !== null) closeSeg(t - last <= IDLE ? t : last);
+      pend.push({t: rgIso(t), k: "close"}); freeze(); setNow("closed", t); open = false; save(); },
+    isOpen: () => open,
+    st: S, out: O, active,
+    unsent: () => O.batches.length + (O.now ? 1 : 0),
+    setOn(v, t){ if (!v && open) core.hide(t); S.on = !!v; save(); },
+    setToken(tok){ S.token = tok; S.err = ""; save(); },
+    clearToken(t){ if (open) core.hide(t); S.token = ""; S.sha = ""; S.err = ""; S.ok = ""; save(); },
+    async flush(keep){
+      if (!S.token) return false;
+      if (busy){ again = true; return false; }
+      busy = true;
+      try {
+        do {
+          again = false;
+          const H = {"Authorization": "Bearer " + S.token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"};
+          const url = p => API + p.split("/").map(encodeURIComponent).join("/");
+          const put = (p, content, sha) => env.fetch(url(p), {method: "PUT", headers: H, keepalive: !!keep,
+            body: JSON.stringify(Object.assign({message: "denken " + p, content: b64e(JSON.stringify(content, null, 1) + "\n")}, sha ? {sha} : {}))});
+          while (O.batches.length){
+            const b = O.batches[0], r = await put(b.path, b.body);
+            if (r.status === 201 || r.status === 200){ O.batches.shift(); save(); continue; }
+            if (r.status === 422){ const g = await env.fetch(url(b.path), {headers: H, cache: "no-store"}); if (g.status === 200){ O.batches.shift(); save(); continue; } }
+            throw r.status;
+          }
+          if (O.now){
+            const n = O.now;
+            let r = await put("denken/now.json", n, S.sha);
+            if (r.status === 409 || r.status === 422 || (r.status === 404 && S.sha)){
+              const g = await env.fetch(url("denken/now.json"), {headers: H, cache: "no-store"});
+              S.sha = g.status === 200 ? ((await g.json()).sha || "") : "";
+              r = await put("denken/now.json", n, S.sha);
+            }
+            if (!r.ok) throw r.status;
+            try { S.sha = ((await r.json()).content || {}).sha || ""; } catch(e) { S.sha = ""; }
+            if (O.now === n) O.now = null;
+          }
+          S.err = ""; S.ok = rgIso(env.now()); save();
+        } while (again);
+        return true;
+      } catch(st) { S.err = typeof st === "number" ? String(st) : "—"; save(); return false; }
+      finally { busy = false; }
+    }
+  };
+  return core;
+}
+/* REGIME:CORE:END */
+const RG = rgMake({fetch: (...a) => fetch(...a), now: () => Date.now(), rnd: Math.random,
+  load: k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e) { return null; } },
+  save: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }});
+function rgRender(){
+  const n = RG.unsent(), S = RG.st;
+  $("#rgSeg").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.v === "1") === S.on));
+  $("#rgTok").placeholder = S.token ? "●●●●●●●●" : "github_pat_…";
+  $("#rgTokDel").hidden = !S.token;
+  const el = $("#rgState");
+  el.style.color = S.err ? "var(--ng)" : "";
+  el.innerHTML = S.err ? S.err : (S.token && S.ok && !n) ? '<svg class="ic ok" style="width:18px;height:18px;vertical-align:-4px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : "";
+  if (n) el.insertAdjacentText("afterbegin", n + " ");
+}
+const rgSend = keep => RG.flush(keep).then(() => { if (!$("#imp").hidden) rgRender(); });
+let rgTimer = 0;
+function rgStart(){
+  if (!RG.active()){ clearInterval(rgTimer); rgTimer = 0; if (RG.unsent()) rgSend(); return; }
+  if (!rgTimer) rgTimer = setInterval(() => { if (RG.tick(Date.now())) rgSend(); }, 10000);
+  if (document.visibilityState === "visible") RG.show(Date.now());
+  rgSend();
+}
+["pointerdown", "keydown", "wheel"].forEach(t => document.addEventListener(t, () => RG.input(Date.now()), {capture: true, passive: true}));
+document.addEventListener("visibilitychange", () => {
+  if (!RG.active()) return;
+  if (document.visibilityState === "hidden"){ RG.hide(Date.now()); rgSend(true); }
+  else { RG.show(Date.now()); rgSend(); }
+});
+window.addEventListener("pagehide", () => { if (RG.isOpen()){ RG.hide(Date.now()); rgSend(true); } });
+window.addEventListener("online", () => { if (RG.st.token) rgSend(); });
+$("#rgSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; RG.setOn(b.dataset.v === "1", Date.now()); rgStart(); rgRender(); };
+$("#rgTokSave").onclick = () => { const t = $("#rgTok").value.trim(); if (!t) return; RG.setToken(t); $("#rgTok").value = ""; rgStart(); rgRender(); };
+$("#rgTokDel").onclick = () => { RG.clearToken(Date.now()); rgSend(); rgStart(); rgRender(); };
+$("#toImp").addEventListener("click", rgRender);
+
 /* ---------- 起動 ---------- */
 (async () => {
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
   if (window.TB) TB.init();   // 教科書（問題データが無くても使える）
   await loadAll();
+  rgStart();   // リジーム連動（切・鍵なしなら何もしない）
   if (GH.token) syncNow();   // 起動時にも1回（別の端末で解いた分を取り込む）
   if (GH.token) dataSync(t => { if (!/最新/.test(t)) toast(t); }).then(async n => { if (n > 0){ await loadAll(); if (!$("#home").hidden || !ALL.length) goHome(); } });
   goHome();   // 2026-10-31 教科書はホームから（問題データの画面はホームの「問題データ」から）

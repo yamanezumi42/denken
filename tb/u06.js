@@ -155,7 +155,9 @@ function tbU6s3two(d, p, L){
 // u6s4e（説明・例題の解説）：p.t が 0.5 より前は u6s4bar（濃さ 1−2t）、後は u6s4ser（濃さ 2t−1）。同時には描かない。
 // 同じ電位の線の色の帯：電源の電圧が出ている時（vOn）。＋極の側＝赤・－極の側＝灰。短絡した線はつながっている側と同じ色（短絡した抵抗の両端は同じ電位）。
 // 短絡していない直列（u6s4ser の sh 無し）は R1 と R2 の間＝紫。線の id は u6s4 で始める。
-var U6S4XA = 560, U6S4XB = 960, U6S4YS = 268, U6S4YQ = 280;
+// 2026-12-23 本人の決定（案2）：分けた形は、初めから2つの箱を離して描く（間＝U6S4GH×2 の線。分ける所の点と短絡した線はこの線の上）。
+//   1本の箱の中に線を引いた形は、つなぎ目が分かりにくかった（docs\見本_6-4の図_20261221.html）。
+var U6S4XA = 560, U6S4XB = 960, U6S4YS = 268, U6S4YQ = 280, U6S4GH = 22;
 function u6s4xd(L){ return U6S4XA + (U6S4XB - U6S4XA) * (L.f === undefined ? 0.5 : L.f); }
 // 長い抵抗の四角（id・左の端 x0・右の端 x1）
 function u6s4box(d, id, x0, x1, O){
@@ -182,8 +184,8 @@ function u6s4lx(L, k){
 }
 // 短絡した線（u6s4bar）の点の並び
 function u6s4bshort(L){
-  var xd = u6s4xd(L);
-  return L.sh === 1 ? [[520, 360], [520, U6S4YS], [xd, U6S4YS], [xd, 346]] : [[xd, 346], [xd, U6S4YS], [1000, U6S4YS], [1000, 360]];
+  var xd = u6s4xd(L);       // 分ける所の端は、2つの箱の間の線の上（y=360）
+  return L.sh === 1 ? [[520, 360], [520, U6S4YS], [xd, U6S4YS], [xd, 360]] : [[xd, 360], [xd, U6S4YS], [1000, U6S4YS], [1000, 360]];
 }
 function u6s4sshort(L){
   return L.sh === 1 ? [[530, 360], [530, U6S4YQ], [760, U6S4YQ], [760, 360]] : [[760, 360], [760, U6S4YQ], [990, U6S4YQ], [990, 360]];
@@ -209,6 +211,7 @@ function u6s4drawBar(d, p, L, O){
       zband(d, "zbu6s4bh", hi, "hi", O);
       zband(d, "zbu6s4bl", lo, "lo", O);
       if (L.sh) zband(d, "zbu6s4bs", [u6s4bshort(L)], L.sh === 1 ? "hi" : "lo", O * sh);
+      if (cv > 0) zband(d, "zbu6s4bg", [[[xd - U6S4GH, 360], [xd + U6S4GH, 360]]], L.sh === 1 ? "hi" : L.sh === 2 ? "lo" : "mid", O * cv);
     }
     d.wire("u6s4L", [[478, 360], [478, yb], [752, yb]], {o: O});
     d.wire("u6s4R", [[772, yb], [1045, yb], [1045, 360]], {o: O});
@@ -226,7 +229,10 @@ function u6s4drawBar(d, p, L, O){
   }
   // 抵抗：分ける前＝1つの四角 r、分けた後＝2つの四角 r1・r2
   if (cv < 1) u6s4box(d, "r", U6S4XA, U6S4XB, O * (1 - cv));
-  if (cv > 0) { u6s4box(d, "r1", U6S4XA, xd, O * cv); u6s4box(d, "r2", xd, U6S4XB, O * cv); }
+  if (cv > 0) {
+    u6s4box(d, "r1", U6S4XA, xd - U6S4GH, O * cv); u6s4box(d, "r2", xd + U6S4GH, U6S4XB, O * cv);
+    d.wire("u6s4bg", [[xd - U6S4GH, 360], [xd + U6S4GH, 360]], {o: O * cv});
+  }
   lab6(d, "rt", (U6S4XA + U6S4XB) / 2, 488, L.r, p, "r", O * pv(p, "ro", 1));
   var ko = O * pv(p, "rko", 1) * cv;
   if (ko > 0) { lab6(d, "r1t", u6s4lx(L, 1), 318, L.r1, p, "r1", ko); lab6(d, "r2t", u6s4lx(L, 2), 318, L.r2, p, "r2", ko); }
